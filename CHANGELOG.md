@@ -8,4 +8,5 @@ Every change to a rule, a setting or the data goes here, newest first.
 - Harness moved to the owner's Mac (macOS). `harness.useHeavy` is off there; runs still go one at a time.
 - Pilot bug vite-21103 added to prs.csv (pre-cutoff, reported separately).
 - Tagger rubric examples now use a made-up bug, so the pilot's own bug is not shown to taggers as an example.
+- Review and tagger records now include the Node version. The 6 pilot reviews and 2 pilot tag runs were backfilled with v22.22.3, the Node that ran them (same Mac, same session; `doctor` and `check` logged it).
 - Check for vitejs/vite builds the vite bundle (`build-bundle`) before the test, as vite's own CI does; the project's pinned pnpm (10.23.0) runs, not ours.

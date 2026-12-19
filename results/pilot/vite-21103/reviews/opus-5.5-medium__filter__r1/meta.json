@@ -7,6 +7,7 @@
   "run": 1,
   "cli": "claude",
   "cli_version": "2.1.353 (Claude Code)",
+  "node_version": "v22.22.3",
   "model_requested": "claude-opus-5-5",
   "model_reported": "claude-opus-5-5",
   "effort": "medium",

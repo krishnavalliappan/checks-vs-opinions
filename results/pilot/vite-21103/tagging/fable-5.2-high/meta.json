@@ -2,6 +2,7 @@
   "tagger": "fable-5.2-high",
   "cli": "claude",
   "cli_version": "2.1.353 (Claude Code)",
+  "node_version": "v22.22.3",
   "model": "claude-fable-5-2",
   "effort": "high",
   "started_at": "2026-12-19T20:03:02.784Z",

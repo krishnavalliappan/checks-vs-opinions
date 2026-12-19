@@ -7,6 +7,7 @@
   "run": 1,
   "cli": "codex",
   "cli_version": "codex-cli 0.179.0",
+  "node_version": "v22.22.3",
   "model_requested": "gpt-6.3-astra",
   "model_reported": "gpt-6.3-astra",
   "effort": "high",

@@ -116,6 +116,7 @@ async function runTagger(cfg: Config, spec: AgentSpec, ws: string, prompt: strin
       tagger: spec.id,
       cli: r.cli,
       cli_version: r.cliVersion,
+      node_version: process.version,
       model: r.modelReported,
       effort: r.effort,
       started_at: r.startedAt,

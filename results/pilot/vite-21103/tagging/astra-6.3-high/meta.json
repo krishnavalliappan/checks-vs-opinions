@@ -2,6 +2,7 @@
   "tagger": "astra-6.3-high",
   "cli": "codex",
   "cli_version": "codex-cli 0.179.0",
+  "node_version": "v22.22.3",
   "model": "gpt-6.3-astra",
   "effort": "high",
   "started_at": "2026-12-19T20:03:51.445Z",
