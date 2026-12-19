@@ -260,5 +260,6 @@ export async function tag(cfg: Config, bug: Bug, opts: { dryRun: boolean; tiebre
   const agree = findings.length - disputed.length;
   console.log(`\n${bug.id}: ${findings.length} findings; taggers agree on ${agree}/${findings.length}; ${disputed.length} disputed (${tie.size} settled by ${cfg.tiebreaker.id})`);
   for (const s of scores) console.log(`  ${String(s.run_id).padEnd(44)} ${s.outcome.padEnd(9)} noise ${s.noise}/${s.findings}`);
-  console.log(`saved ${relative(repoRoot, join(base, "tags.csv"))} and scores.csv (every tag is pending the owner's confirmation)`);
+  const pending = rows.filter((x) => x.owner_confirmed !== "yes").length;
+  console.log(`saved ${relative(repoRoot, join(base, "tags.csv"))} and scores.csv (${pending} of ${rows.length} tags pending the owner's confirmation)`);
 }
