@@ -64,7 +64,7 @@
   },
   "shuffleSeed": 20261219,
   "harness": {
-    "useHeavy": true,
+    "useHeavy": false,
     "timeoutMinutes": 30,
     "codexDisabledFeatures": [
       "hooks",
