@@ -32,7 +32,7 @@ figcaption{margin-top:16px;font:400 13px/1.5 var(--font-sans);color:var(--ink-60
 <div class="runs">
 <section class="term" data-run="1" data-sha="1984998" data-status="failed" data-expected="100" data-received="50" data-passed="1" data-failed="1">
   <header><span class="dots"><i></i><i></i><i></i></span><span>run 1 · test commit · 1984998</span></header>
-  <pre><span class="p">$</span> vitest run audit-score.test.ts
+  <pre><span class="p">$</span> vitest run e3-one-bug-two-runs/audit-score.test.ts
 <span class="bad">×</span> does not count n/a items against the score
   expected <b>100</b>, got <b class="bad">50</b>
 
@@ -41,7 +41,7 @@ figcaption{margin-top:16px;font:400 13px/1.5 var(--font-sans);color:var(--ink-60
 </section>
 <section class="term" data-run="2" data-sha="0822c41" data-status="passed" data-expected="" data-received="" data-passed="2" data-failed="0">
   <header><span class="dots"><i></i><i></i><i></i></span><span>run 2 · fix commit · 0822c41</span></header>
-  <pre><span class="p">$</span> vitest run audit-score.test.ts
+  <pre><span class="p">$</span> vitest run e3-one-bug-two-runs/audit-score.test.ts
 <span class="ok">✓</span> does not count n/a items against the score
 <span class="ok">✓</span> scores half when one of two items fails
 
