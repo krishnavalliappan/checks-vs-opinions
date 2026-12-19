@@ -132,3 +132,13 @@ describe("published data", () => {
     expect(leaks).toEqual([]);
   });
 });
+
+describe("capturing a CLI's output", () => {
+  it("keeps a UTF-8 character that arrives split across two chunks", async () => {
+    const { run } = await import("../src/sh.ts");
+    const js = "process.stdout.write(Buffer.from([0xc3])); process.stderr.write(Buffer.from([0xe2, 0x80])); setTimeout(() => { process.stdout.write(Buffer.from([0xa9, 0x0a])); process.stderr.write(Buffer.from([0x94])); }, 100)";
+    const r = await run(process.execPath, ["-e", js]);
+    expect(r.stdout).toBe("é\n");
+    expect(r.stderr).toBe("—");
+  });
+});

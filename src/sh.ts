@@ -35,18 +35,19 @@ export function run(cmd: string, args: string[], opts: RunOptions = {}): Promise
           child.kill("SIGTERM");
         }, opts.timeoutMs)
       : undefined;
-    child.stdout.on("data", (d: Buffer) => {
-      const chunk = d.toString();
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk: string) => {
       if (opts.lineTimes) {
         const now = Date.now() - start;
         for (const c of chunk) if (c === "\n") opts.lineTimes.push(now);
       }
       stdout += chunk;
-      if (opts.echo) process.stdout.write(d);
+      if (opts.echo) process.stdout.write(chunk);
     });
-    child.stderr.on("data", (d: Buffer) => {
-      stderr += d.toString();
-      if (opts.echo) process.stderr.write(d);
+    child.stderr.on("data", (chunk: string) => {
+      stderr += chunk;
+      if (opts.echo) process.stderr.write(chunk);
     });
     child.on("error", reject);
     child.on("close", (code) => {
