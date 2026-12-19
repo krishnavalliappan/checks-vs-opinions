@@ -15,7 +15,7 @@ Pilot only (S1): one pre-cutoff bug, vitejs/vite#21103 (fixed by vitejs/vite#211
 
 | Arm | Pilot result (vite#21103) |
 |---|---|
-| AI review | See [results/pilot/vite-21103/scores.csv](results/pilot/vite-21103/scores.csv) (tags pending the owner's confirmation) |
+| AI review | See [results/pilot/vite-21103/scores.csv](results/pilot/vite-21103/scores.csv) (all 21 tags confirmed by the owner on 2026-12-19) |
 | Check | See [results/pilot/vite-21103/check.json](results/pilot/vite-21103/check.json) |
 
 Chart C1 (pilot): [charts/c1-pilot.html](charts/c1-pilot.html), data in [charts/c1-pilot.csv](charts/c1-pilot.csv).
