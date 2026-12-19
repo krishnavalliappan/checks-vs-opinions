@@ -48,7 +48,7 @@ repo:<owner>/<repo> is:pr is:merged merged:<first day>..<last day>
 
 **Step 3, automatic drops,** in this order (the first that applies is the logged reason):
 
-- `cherry-pick`: the fix is a hotfix or cherry-pick copy of another PR (title starts `[HOTFIX]`, or it says "cherry-pick").
+- `cherry-pick`: the fix is a hotfix or cherry-pick copy of another PR (title starts `[HOTFIX]`, or it says "cherry-pick"). Backports found in step 4 get the same reason.
 - `release`: the fix title is a release, version or dependency bump.
 - `no-test`: the fix changes no test file (path in `__tests__/`, `test/`, `tests/`, `e2e/` or `spec/`, or a `.test.*`, `.spec.*` or `.test-d.ts` file).
 - `too-big`: the buggy PR changes 600 lines or more (additions + deletions).
@@ -68,6 +68,7 @@ repo:<owner>/<repo> is:pr is:merged merged:<first day>..<last day>
 - **UI:** the test renders, draws or drives input (pointer, keyboard, focus, screen-reader text).
 - **Platform:** the test runs a build, CLI, config, server or process lifecycle, a runtime environment, a public API contract or a type check.
 - **Logic:** everything else: values, state, caching, async order.
+- Clarified on 2026-12-19 while judging, before the log was committed: the bucket follows what the test **asserts**, not how it starts the code. Most Vitest tests start Vitest itself; that alone does not make a bug Platform. Platform means the assertion is about module resolution or transforms (including coverage of transformed code), build output, config, CLI flags or exit codes, a server, process or worker lifecycle, the runtime environment, or a public API or type.
 
 **Visible in the diff** (`visible_in_diff`), set before any review runs:
 
