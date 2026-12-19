@@ -1,0 +1,12 @@
+$ pnpm exec vitest run e3-one-bug-two-runs/audit-score.test.ts   # at 0822c41 S2 example: fix, leave n/a items out of the score
+
+ RUN  v5.1.2 .
+
+ ✓ e3-one-bug-two-runs/audit-score.test.ts (2 tests) 2ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:34:43
+   Duration  120ms (transform 62%, import 24%, worker 7%, tests 6%)
+
+JSON report written to ./.vitest.json

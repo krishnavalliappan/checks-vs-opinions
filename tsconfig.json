@@ -17,6 +17,7 @@
   "include": [
     "src",
     "test",
+    "e3-one-bug-two-runs",
     "*.ts"
   ]
 }
