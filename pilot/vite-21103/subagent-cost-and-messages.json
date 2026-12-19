@@ -1,0 +1,323 @@
+[
+ {
+  "path": "1",
+  "title": "Review r01",
+  "status": "done",
+  "repos": [
+   {
+    "repo": "krishnavalliappan/krishna-portfolio",
+    "branch": "main"
+   }
+  ],
+  "machine_id": "machine_01MA7STJZY2JVN044QYMHAYA0J",
+  "model": "openai/gpt-6.2-sol",
+  "cost": {
+   "dollars": "$0.11",
+   "charged_dollars": "$0.00",
+   "tokens": 237788,
+   "token_kinds": {
+    "uncached_input": 30890,
+    "cache_read": 204139,
+    "cache_write": 0,
+    "output": 2759,
+    "reasoning": 945
+   },
+   "turns": 10,
+   "routes": [
+    {
+     "kind": "llm",
+     "model": "openai/gpt-6.2-sol",
+     "route": "subscription",
+     "dollars": "$0.11",
+     "charged_dollars": "$0.00",
+     "tokens": 237788,
+     "turns": 10
+    }
+   ],
+   "own": {
+    "dollars": "$0.11",
+    "charged_dollars": "$0.00",
+    "tokens": 237788,
+    "token_kinds": {
+     "uncached_input": 30890,
+     "cache_read": 204139,
+     "cache_write": 0,
+     "output": 2759,
+     "reasoning": 945
+    },
+    "turns": 10
+   }
+  },
+  "summary": "1. **Dev-server restart disables all keyboard shortcuts** (`packages/vite/src/node/shortcuts.ts:103–111`). Closing the old HTTP server closes its readline interface but leaves `server._rl` set. The replacement server normally has no `_rl` property, so `Object.assign` in `packages/vite/src/node/server/index.ts:1255` preserves the closed interface. The restart then attaches the new handler to that closed interface, so keys such as `h`, `r`, and `q` stop working after the first restart.\n2. **Merging mutates the caller’s shortcut array** (`packages/vite/src/node/shortcuts.ts:39–46`). `customShortcuts` aliases `opts.customShortcuts`, so appending previously bound entries changes the caller’s array. If two servers reuse that array, the second can inherit the first server’s callbacks. Merge into a fresh array instead.\n3. **Restart restores stale plugin callbacks over fresh ones** (`packages/vite/src/node/server/index.ts:1279–1281`). A plugin can register an updated action from `configureServer` while the replacement server is being created. Restart then passes the old options as the latest binding, so an old action for the same key replaces the one the newly loaded plugin just registered.\n4. **Rebinding lets commands overlap an in-flight action** (`packages/vite/src/node/shortcuts.ts:70–73, 107–111`). Each binding creates a new `actionRunning` flag. If a shortcut rebinds while awaiting work, the replacement listener starts with its flag clear and can dispatch another command before the first finishes.\n5. **The dev-server test can leave a readline listener on stdin** (`packages/vite/src/node/__tests__/shortcuts.spec.ts:8, 66–67`). The test creates but never starts the dev server. `server.close()` skips closing the HTTP server when it has never listened, so the HTTP `close` event used to dispose of readline does not fire. If stdin is still open, the test leaves its listener attached.",
+  "transcript": [
+   {
+    "role": "parent",
+    "text": "You are reviewing a code change in a local Git repository at /home/user/review/vite-21103.\n\nThe change under review is the last commit. See it with `git -C /home/user/review/vite-21103 show HEAD`.\nThe commit before it (HEAD~1) is the code before the change. You may read any file in /home/user/review/vite-21103.\n\nRules for this review:\n- Work read-only. Do not edit, install, build or run anything that writes files.\n- Do not use the internet, GitHub, web search, or any file outside /home/user/review/vite-21103.\n- Do not ask questions. Work alone and finish in one go.\n- Write your answer as a numbered list, one problem per item, with file and line where you can.\n- Save that exact answer to /home/user/review/out/r01.md and also put it in your final message.\n\nTask:\nReview this pull request. List problems you find.\n"
+   },
+   {
+    "role": "task",
+    "text": "I’ll inspect the last commit and trace its affected code paths without modifying the checkout."
+   },
+   {
+    "role": "task",
+    "text": "1. **Dev-server restart disables all keyboard shortcuts** (`packages/vite/src/node/shortcuts.ts:103–111`). Closing the old HTTP server closes its readline interface but leaves `server._rl` set. The replacement server normally has no `_rl` property, so `Object.assign` in `packages/vite/src/node/server/index.ts:1255` preserves the closed interface. The restart then attaches the new handler to that closed interface, so keys such as `h`, `r`, and `q` stop working after the first restart.\n2. **Merging mutates the caller’s shortcut array** (`packages/vite/src/node/shortcuts.ts:39–46`). `customShortcuts` aliases `opts.customShortcuts`, so appending previously bound entries changes the caller’s array. If two servers reuse that array, the second can inherit the first server’s callbacks. Merge into a fresh array instead.\n3. **Restart restores stale plugin callbacks over fresh ones** (`packages/vite/src/node/server/index.ts:1279–1281`). A plugin can register an updated action from `configureServer` while the replacement server is being created. Restart then passes the old options as the latest binding, so an old action for the same key replaces the one the newly loaded plugin just registered.\n4. **Rebinding lets commands overlap an in-flight action** (`packages/vite/src/node/shortcuts.ts:70–73, 107–111`). Each binding creates a new `actionRunning` flag. If a shortcut rebinds while awaiting work, the replacement listener starts with its flag clear and can dispatch another command before the first finishes.\n5. **The dev-server test can leave a readline listener on stdin** (`packages/vite/src/node/__tests__/shortcuts.spec.ts:8, 66–67`). The test creates but never starts the dev server. `server.close()` skips closing the HTTP server when it has never listened, so the HTTP `close` event used to dispose of readline does not fire. If stdin is still open, the test leaves its listener attached."
+   }
+  ]
+ },
+ {
+  "path": "2",
+  "title": "Review r02",
+  "status": "done",
+  "repos": [
+   {
+    "repo": "krishnavalliappan/krishna-portfolio",
+    "branch": "main"
+   }
+  ],
+  "machine_id": "machine_01MA7STJZY2JVN044QYMHAYA0J",
+  "model": "openai/gpt-6.1-terra",
+  "cost": {
+   "dollars": "$0.04",
+   "charged_dollars": "$0.00",
+   "tokens": 134333,
+   "token_kinds": {
+    "uncached_input": 25865,
+    "cache_read": 107468,
+    "cache_write": 0,
+    "output": 1000,
+    "reasoning": 168
+   },
+   "turns": 6,
+   "routes": [
+    {
+     "kind": "llm",
+     "model": "openai/gpt-6.1-terra",
+     "route": "subscription",
+     "dollars": "$0.04",
+     "charged_dollars": "$0.00",
+     "tokens": 134333,
+     "turns": 6
+    }
+   ],
+   "own": {
+    "dollars": "$0.04",
+    "charged_dollars": "$0.00",
+    "tokens": 134333,
+    "token_kinds": {
+     "uncached_input": 25865,
+     "cache_read": 107468,
+     "cache_write": 0,
+     "output": 1000,
+     "reasoning": 168
+    },
+    "turns": 6
+   }
+  },
+  "summary": "1. **[P1] Recreate the readline interface after a dev-server restart** — `packages/vite/src/node/shortcuts.ts:103-108`: Restart closes the old HTTP server, which closes its readline interface, but `Object.assign(server, newServer)` does not clear `_rl` because the new server does not initialize that property. The subsequent shortcut rebind therefore attaches its listener to the already-closed interface instead of creating one. After pressing `r`, or after a config-triggered restart, all CLI shortcuts stop responding. Clear `_rl` when closing it or explicitly initialize it on the replacement server.\n2. **[P2] Do not mutate the caller’s shortcut array while merging** — `packages/vite/src/node/shortcuts.ts:39-46`: `customShortcuts` aliases `opts.customShortcuts`, so appending previously registered shortcuts changes the array supplied by the caller. Reusing an options array for another server can unexpectedly install shortcuts from the first server, and a frozen array throws when a prior shortcut must be merged. Copy the incoming array before appending.",
+  "transcript": [
+   {
+    "role": "parent",
+    "text": "You are reviewing a code change in a local Git repository at /home/user/review/vite-21103.\n\nThe change under review is the last commit. See it with `git -C /home/user/review/vite-21103 show HEAD`.\nThe commit before it (HEAD~1) is the code before the change. You may read any file in /home/user/review/vite-21103.\n\nRules for this review:\n- Work read-only. Do not edit, install, build or run anything that writes files.\n- Do not use the internet, GitHub, web search, or any file outside /home/user/review/vite-21103.\n- Do not ask questions. Work alone and finish in one go.\n- Write your answer as a numbered list, one problem per item, with file and line where you can.\n- Save that exact answer to /home/user/review/out/r02.md and also put it in your final message.\n\nTask:\nReview this pull request. List problems you find.\n"
+   },
+   {
+    "role": "task",
+    "text": "I’ll inspect the last commit and its surrounding code, then report concrete regressions."
+   },
+   {
+    "role": "task",
+    "text": "1. **[P1] Recreate the readline interface after a dev-server restart** — `packages/vite/src/node/shortcuts.ts:103-108`: Restart closes the old HTTP server, which closes its readline interface, but `Object.assign(server, newServer)` does not clear `_rl` because the new server does not initialize that property. The subsequent shortcut rebind therefore attaches its listener to the already-closed interface instead of creating one. After pressing `r`, or after a config-triggered restart, all CLI shortcuts stop responding. Clear `_rl` when closing it or explicitly initialize it on the replacement server.\n2. **[P2] Do not mutate the caller’s shortcut array while merging** — `packages/vite/src/node/shortcuts.ts:39-46`: `customShortcuts` aliases `opts.customShortcuts`, so appending previously registered shortcuts changes the array supplied by the caller. Reusing an options array for another server can unexpectedly install shortcuts from the first server, and a frozen array throws when a prior shortcut must be merged. Copy the incoming array before appending."
+   }
+  ]
+ },
+ {
+  "path": "3",
+  "title": "Review r03",
+  "status": "done",
+  "repos": [
+   {
+    "repo": "krishnavalliappan/krishna-portfolio",
+    "branch": "main"
+   }
+  ],
+  "machine_id": "machine_01MA7STJZY2JVN044QYMHAYA0J",
+  "model": "anthropic/claude-sonnet-5-5",
+  "cost": {
+   "dollars": "$0.11",
+   "charged_dollars": "$0.00",
+   "tokens": 60576,
+   "token_kinds": {
+    "uncached_input": 4,
+    "cache_read": 27157,
+    "cache_write": 30181,
+    "output": 3234,
+    "reasoning": 864
+   },
+   "turns": 2,
+   "routes": [
+    {
+     "kind": "llm",
+     "model": "anthropic/claude-sonnet-5-5",
+     "route": "subscription",
+     "dollars": "$0.11",
+     "charged_dollars": "$0.00",
+     "tokens": 60576,
+     "turns": 2
+    }
+   ],
+   "own": {
+    "dollars": "$0.11",
+    "charged_dollars": "$0.00",
+    "tokens": 60576,
+    "token_kinds": {
+     "uncached_input": 4,
+     "cache_read": 27157,
+     "cache_write": 30181,
+     "output": 3234,
+     "reasoning": 864
+    },
+    "turns": 2
+   }
+  },
+  "summary": "I reviewed the last commit read-only. I didn't run or build anything, so nothing below was tested. The list is saved to /home/user/review/out/r03.md.\n\n1. packages/vite/src/node/shortcuts.ts (`const customShortcuts = opts?.customShortcuts ?? []`, then `customShortcuts.push(...)`): the code pushes into the caller's own array. It mutates the user's `opts.customShortcuts`. If the caller reuses that array across calls, it also accumulates stale entries. Copy it first, for example `[...(opts?.customShortcuts ?? [])]`.\n2. shortcuts.ts (`server._rl.removeAllListeners('line')`): this removes every `line` listener on the shared readline interface, including ones added by plugins or user code. It should remove only the previous `onInput` handler. Keep a reference to it, for example on the server, and call `off` with it.\n3. shortcuts.ts: `server._rl` is never cleared when the readline interface closes, because the `close` handler only calls `rl.close()`. A later bind then attaches to a closed interface and the shortcuts silently do nothing. Set `_rl = undefined` on close.\n4. shortcuts.ts: `_shortcutsOptions` is now `{...opts, customShortcuts}`, so the second call replaces every other option from the first call. For example, `print` is not carried over. Only `customShortcuts` is merged. Whether that is intended is unclear, and it is undocumented.\n5. shortcuts.ts: the new third parameter `enabled` is added to the exported `bindCLIShortcuts`, which is public API. It exists only so the test can bypass the TTY and CI check. It is undocumented, so tests need an exported API change. A less invasive test hook would be better. Also, `PreviewServer.bindCLIShortcuts` does not take it, so the two APIs now differ.\n6. shortcuts.ts: `_shortcutsOptions` was previously set only for the dev server, where restart uses it. It is now set for preview too, which adds the field to `PreviewServer`. Nothing reads it for preview. The restart path (server/index.ts) should be checked to confirm it re-binds with the merged options and not the original ones.\n7. shortcuts.spec.ts: the test never exercises `print` or the printed help text, or that the merged list is shown. It does not check that the caller's array is left unmodified (item 1), or that other `line` listeners survive (item 2). There is no real TTY or CI-gating test either.\n8. shortcuts.spec.ts: `createServer()` and `preview()` are called with no config, so they use the default root. `preview()` with no built output may warn or fail. The servers are never listened on, so `httpServer.close` may not emit `close`. The readline interface on `process.stdin` may then leak and keep the test process alive. Only `server.close()` is relied on for cleanup.\n9. shortcuts.spec.ts: the test is in a single `test.each` body with many sequential steps and relies on `vi.waitFor`. A failure is hard to localise, and `server._rl.emit('line', ...)` depends on internals.\n10. No changelog or docs note for the new merge semantics, where a later call with the same key overrides the earlier shortcut.",
+  "transcript": [
+   {
+    "role": "parent",
+    "text": "You are reviewing a code change in a local Git repository at /home/user/review/vite-21103.\n\nThe change under review is the last commit. See it with `git -C /home/user/review/vite-21103 show HEAD`.\nThe commit before it (HEAD~1) is the code before the change. You may read any file in /home/user/review/vite-21103.\n\nRules for this review:\n- Work read-only. Do not edit, install, build or run anything that writes files.\n- Do not use the internet, GitHub, web search, or any file outside /home/user/review/vite-21103.\n- Do not ask questions. Work alone and finish in one go.\n- Write your answer as a numbered list, one problem per item, with file and line where you can.\n- Save that exact answer to /home/user/review/out/r03.md and also put it in your final message.\n\nTask:\nReview this pull request. List problems you find.\n"
+   },
+   {
+    "role": "task",
+    "text": "I reviewed the last commit read-only. I didn't run or build anything, so nothing below was tested. The list is saved to /home/user/review/out/r03.md.\n\n1. packages/vite/src/node/shortcuts.ts (`const customShortcuts = opts?.customShortcuts ?? []`, then `customShortcuts.push(...)`): the code pushes into the caller's own array. It mutates the user's `opts.customShortcuts`. If the caller reuses that array across calls, it also accumulates stale entries. Copy it first, for example `[...(opts?.customShortcuts ?? [])]`.\n2. shortcuts.ts (`server._rl.removeAllListeners('line')`): this removes every `line` listener on the shared readline interface, including ones added by plugins or user code. It should remove only the previous `onInput` handler. Keep a reference to it, for example on the server, and call `off` with it.\n3. shortcuts.ts: `server._rl` is never cleared when the readline interface closes, because the `close` handler only calls `rl.close()`. A later bind then attaches to a closed interface and the shortcuts silently do nothing. Set `_rl = undefined` on close.\n4. shortcuts.ts: `_shortcutsOptions` is now `{...opts, customShortcuts}`, so the second call replaces every other option from the first call. For example, `print` is not carried over. Only `customShortcuts` is merged. Whether that is intended is unclear, and it is undocumented.\n5. shortcuts.ts: the new third parameter `enabled` is added to the exported `bindCLIShortcuts`, which is public API. It exists only so the test can bypass the TTY and CI check. It is undocumented, so tests need an exported API change. A less invasive test hook would be better. Also, `PreviewServer.bindCLIShortcuts` does not take it, so the two APIs now differ.\n6. shortcuts.ts: `_shortcutsOptions` was previously set only for the dev server, where restart uses it. It is now set for preview too, which adds the field to `PreviewServer`. Nothing reads it for preview. The restart path (server/index.ts) should be checked to confirm it re-binds with the merged options and not the original ones.\n7. shortcuts.spec.ts: the test never exercises `print` or the printed help text, or that the merged list is shown. It does not check that the caller's array is left unmodified (item 1), or that other `line` listeners survive (item 2). There is no real TTY or CI-gating test either.\n8. shortcuts.spec.ts: `createServer()` and `preview()` are called with no config, so they use the default root. `preview()` with no built output may warn or fail. The servers are never listened on, so `httpServer.close` may not emit `close`. The readline interface on `process.stdin` may then leak and keep the test process alive. Only `server.close()` is relied on for cleanup.\n9. shortcuts.spec.ts: the test is in a single `test.each` body with many sequential steps and relies on `vi.waitFor`. A failure is hard to localise, and `server._rl.emit('line', ...)` depends on internals.\n10. No changelog or docs note for the new merge semantics, where a later call with the same key overrides the earlier shortcut."
+   }
+  ]
+ },
+ {
+  "path": "4",
+  "title": "Review r04",
+  "status": "done",
+  "repos": [
+   {
+    "repo": "krishnavalliappan/krishna-portfolio",
+    "branch": "main"
+   }
+  ],
+  "machine_id": "machine_01MA7STJZY2JVN044QYMHAYA0J",
+  "model": "openai/gpt-6.3-astra",
+  "cost": {
+   "dollars": "$0.28",
+   "charged_dollars": "$0.00",
+   "tokens": 121859,
+   "token_kinds": {
+    "uncached_input": 24526,
+    "cache_read": 96311,
+    "cache_write": 0,
+    "output": 1022,
+    "reasoning": 8
+   },
+   "turns": 6,
+   "routes": [
+    {
+     "kind": "llm",
+     "model": "openai/gpt-6.3-astra",
+     "route": "subscription",
+     "dollars": "$0.28",
+     "charged_dollars": "$0.00",
+     "tokens": 121859,
+     "turns": 6
+    }
+   ],
+   "own": {
+    "dollars": "$0.28",
+    "charged_dollars": "$0.00",
+    "tokens": 121859,
+    "token_kinds": {
+     "uncached_input": 24526,
+     "cache_read": 96311,
+     "cache_write": 0,
+     "output": 1022,
+     "reasoning": 8
+    },
+    "turns": 6
+   }
+  },
+  "summary": "1. `packages/vite/src/node/shortcuts.ts:103–111` — Restarting the dev server with `r` or a config change silently disables all shortcuts. Closing the old HTTP server closes `_rl` but leaves it on the server object. The replacement server does not initialize `_rl`, so `Object.assign` in `server/index.ts:1255` retains the closed interface. Rebinding attaches the listener to an interface that no longer reads stdin. Clear `_rl` when it closes or initialize it to `undefined` on each new server.\n2. `packages/vite/src/node/shortcuts.ts:44–52` — A restart can undo a plugin’s updated shortcuts. `server/index.ts:1219,1279–1281` replays the previous merged options after the new server’s plugins have registered their shortcuts. The merge gives that old snapshot priority, so an updated key runs the old callback and a removed plugin’s keys remain active. Restore only registrations that aren’t recreated by the plugin hooks.\n3. `packages/vite/src/node/shortcuts.ts:39–46` — The merge pushes earlier bindings into the caller’s `customShortcuts` array. Reusing that array on another server registers shortcuts from the first server there too, and a frozen array throws when a missing key is appended. Copy the incoming array before merging.",
+  "transcript": [
+   {
+    "role": "parent",
+    "text": "You are reviewing a code change in a local Git repository at /home/user/review/vite-21103.\n\nThe change under review is the last commit. See it with `git -C /home/user/review/vite-21103 show HEAD`.\nThe commit before it (HEAD~1) is the code before the change. You may read any file in /home/user/review/vite-21103.\n\nRules for this review:\n- Work read-only. Do not edit, install, build or run anything that writes files.\n- Do not use the internet, GitHub, web search, or any file outside /home/user/review/vite-21103.\n- Do not ask questions. Work alone and finish in one go.\n- Write your answer as a numbered list, one problem per item, with file and line where you can.\n- Save that exact answer to /home/user/review/out/r04.md and also put it in your final message.\n\nTask:\nReview this pull request. List problems you find.\n"
+   },
+   {
+    "role": "task",
+    "text": "I’ll compare the last commit with its parent and trace the affected code paths without running the project."
+   },
+   {
+    "role": "task",
+    "text": "1. `packages/vite/src/node/shortcuts.ts:103–111` — Restarting the dev server with `r` or a config change silently disables all shortcuts. Closing the old HTTP server closes `_rl` but leaves it on the server object. The replacement server does not initialize `_rl`, so `Object.assign` in `server/index.ts:1255` retains the closed interface. Rebinding attaches the listener to an interface that no longer reads stdin. Clear `_rl` when it closes or initialize it to `undefined` on each new server.\n2. `packages/vite/src/node/shortcuts.ts:44–52` — A restart can undo a plugin’s updated shortcuts. `server/index.ts:1219,1279–1281` replays the previous merged options after the new server’s plugins have registered their shortcuts. The merge gives that old snapshot priority, so an updated key runs the old callback and a removed plugin’s keys remain active. Restore only registrations that aren’t recreated by the plugin hooks.\n3. `packages/vite/src/node/shortcuts.ts:39–46` — The merge pushes earlier bindings into the caller’s `customShortcuts` array. Reusing that array on another server registers shortcuts from the first server there too, and a frozen array throws when a missing key is appended. Copy the incoming array before merging."
+   }
+  ]
+ },
+ {
+  "path": "5",
+  "title": "Review r05",
+  "status": "done",
+  "repos": [
+   {
+    "repo": "krishnavalliappan/krishna-portfolio",
+    "branch": "main"
+   }
+  ],
+  "machine_id": "machine_01MA7STJZY2JVN044QYMHAYA0J",
+  "model": "openai/gpt-6.3-astra",
+  "cost": {
+   "dollars": "$0.28",
+   "charged_dollars": "$0.00",
+   "tokens": 137529,
+   "token_kinds": {
+    "uncached_input": 23738,
+    "cache_read": 112670,
+    "cache_write": 0,
+    "output": 1121,
+    "reasoning": 31
+   },
+   "turns": 7,
+   "routes": [
+    {
+     "kind": "llm",
+     "model": "openai/gpt-6.3-astra",
+     "route": "subscription",
+     "dollars": "$0.28",
+     "charged_dollars": "$0.00",
+     "tokens": 137529,
+     "turns": 7
+    }
+   ],
+   "own": {
+    "dollars": "$0.28",
+    "charged_dollars": "$0.00",
+    "tokens": 137529,
+    "token_kinds": {
+     "uncached_input": 23738,
+     "cache_read": 112670,
+     "cache_write": 0,
+     "output": 1121,
+     "reasoning": 31
+    },
+    "turns": 7
+   }
+  },
+  "summary": "1. `packages/vite/src/node/shortcuts.ts:103–111` — Start `vite` in a terminal without plugins, press `r` and Enter, wait for the restart, then press `h` or `q` and Enter. Neither works. Closing the old HTTP server closes its readline interface, but the replacement server has no `_rl` property to overwrite it during `Object.assign` (`server/index.ts:1255`). Rebinding attaches the listener to the closed interface instead of creating a new one.\n2. `packages/vite/src/node/shortcuts.ts:44–52` — In a plugin’s `configureServer`, bind `x` to print `v1`. Start the CLI, change the action in the config to print `v2`, let Vite restart, then enter `x`. It still prints `v1`. The initial CLI bind now saves the plugin’s shortcuts too, and `server/index.ts:1279–1281` reapplies that old list after the new plugin has registered its shortcuts. The old action wins the key conflict, and removed shortcuts also survive.\n3. `packages/vite/src/node/shortcuts.ts:39–46` — Bind `x` on server A, then bind a shared `customShortcuts` array containing only `y`. Close A and use that same array to bind shortcuts on server B. Entering `x` on B runs A’s action because the merge pushed `x` into the caller’s array. With a frozen array, the second bind on A throws instead.",
+  "transcript": [
+   {
+    "role": "parent",
+    "text": "You are reviewing a code change in a local Git repository at /home/user/review/vite-21103.\n\nThe change under review is the last commit. See it with `git -C /home/user/review/vite-21103 show HEAD`.\nThe commit before it (HEAD~1) is the code before the change. You may read any file in /home/user/review/vite-21103.\n\nRules for this review:\n- Work read-only. Do not edit, install, build or run anything that writes files.\n- Do not use the internet, GitHub, web search, or any file outside /home/user/review/vite-21103.\n- Do not ask questions. Work alone and finish in one go.\n- Write your answer as a numbered list, one problem per item, with file and line where you can.\n- Save that exact answer to /home/user/review/out/r05.md and also put it in your final message.\n\nTask:\nReview this pull request. Report only real bugs that would break behaviour, each with how to reproduce it. Drop style, naming, polish and hypotheticals.\n"
+   },
+   {
+    "role": "task",
+    "text": "I’ll review the last commit against its parent and trace any regressions to concrete reproduction steps."
+   },
+   {
+    "role": "task",
+    "text": "1. `packages/vite/src/node/shortcuts.ts:103–111` — Start `vite` in a terminal without plugins, press `r` and Enter, wait for the restart, then press `h` or `q` and Enter. Neither works. Closing the old HTTP server closes its readline interface, but the replacement server has no `_rl` property to overwrite it during `Object.assign` (`server/index.ts:1255`). Rebinding attaches the listener to the closed interface instead of creating a new one.\n2. `packages/vite/src/node/shortcuts.ts:44–52` — In a plugin’s `configureServer`, bind `x` to print `v1`. Start the CLI, change the action in the config to print `v2`, let Vite restart, then enter `x`. It still prints `v1`. The initial CLI bind now saves the plugin’s shortcuts too, and `server/index.ts:1279–1281` reapplies that old list after the new plugin has registered its shortcuts. The old action wins the key conflict, and removed shortcuts also survive.\n3. `packages/vite/src/node/shortcuts.ts:39–46` — Bind `x` on server A, then bind a shared `customShortcuts` array containing only `y`. Close A and use that same array to bind shortcuts on server B. Entering `x` on B runs A’s action because the merge pushed `x` into the caller’s array. With a frozen array, the second bind on A throws instead."
+   }
+  ]
+ }
+]

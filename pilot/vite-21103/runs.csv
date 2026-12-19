@@ -1,0 +1,6 @@
+run_id,pr,setup,model,prompt,subagent
+r01,vitejs/vite#21103,three,openai/gpt-6.2-sol,plain,1
+r02,vitejs/vite#21103,three,openai/gpt-6.1-terra,plain,2
+r03,vitejs/vite#21103,three,anthropic/claude-sonnet-5-5,plain,3
+r04,vitejs/vite#21103,one,openai/gpt-6.3-astra,plain,4
+r05,vitejs/vite#21103,one-filter,openai/gpt-6.3-astra,filter,5
