@@ -82,6 +82,17 @@ repo:<owner>/<repo> is:pr is:merged merged:<first day>..<last day>
 
 **Log:** every pair from step 2 is a row in `results/candidates.csv`, with its decision and reason, including the automatic drops.
 
+### 1.2 Rule version 2 (2026-12-19)
+
+Version 1 (§1.1) found only 13 bugs. The owner approved these changes on 2026-12-19, before any version 2 candidate was judged. Everything in §1.1 still applies unless a point below replaces it. Every row of `results/candidates.csv` says which version decided it (`rule_version`); rows first judged under version 1 keep that decision in `v1_decision` and `v1_reason`.
+
+- **A. Test fixtures.** The fix's test may bring the test-only files the fix adds or changes (fixtures, snapshots and helpers under the test paths of step 3). `pnpm cvo check` copies them with the test file. Product code is never copied. The `no-regression-test` reason now applies only when the test cannot show the bug even with those files.
+- **B. Contributor tests.** A test written by an outside contributor counts when the maintainers merged the fix. The `not-maintainer` reason is retired.
+- **C. Bigger diffs and more repositories.** The `too-big` limit is now 1,000 lines (additions + deletions) instead of 600. After the first three, these repositories are added, in this order: `excalidraw/excalidraw` (UI app), `mantinedev/mantine`, `mui/base-ui`, `mui/material-ui` (component libraries), `ueberdosis/tiptap` (rich-text editor), `radix-ui/primitives` (component library). Steps 1 to 4 run the same way on them.
+- **Unchanged:** the 2026-07-01 cutoff, the window, the order inside a repository, every other drop reason, the buckets and `visible_in_diff`.
+- **Target:** 25 to 30 bugs, at least 8 of them UI. If more than 30 qualify, fill each bucket round-robin across the repositories (in the order above) up to 10 per bucket, raising UI first if it would end under 8. Then, inside each bucket, swap the last pick of the larger `visible_in_diff` label for the next unpicked bug of the smaller label until the bucket is within 40–60% or no swap is left. Out-of-diff Logic bugs are wanted, so bucket and visibility are not tied together.
+- **D. Pre-cutoff side set.** If the main set ends under 25, pre-cutoff bugs go in a side set: same repositories, same rules, but both PRs merged from 2026-03-01 to 2026-06-30, newest fix first, until main plus side reaches about 36. Side rows have `set` = `side-pre-cutoff` in `prs.csv`. They are a side table only: never in the headline counts or charts.
+
 ## 2. PR-day rule
 
 The reviewer must see the pull request as it was on the day it was opened, and nothing later.
@@ -140,7 +151,7 @@ Scoring is strict.
 - Otherwise the review **missed** the bug.
 - Partial catches are always shown apart from catches. They never count as caught.
 - **Noise** is the number of findings tagged noise. Real and plausible findings are counted too.
-- **Check:** the maintainers' regression test runs 3 times on the buggy code (it must fail 3/3) and 3 times on the fixed code (it must pass 3/3). The "buggy code" is the commit just before the fix, with only the fix's test file added. We also record what the project's own CI did on the PR day.
+- **Check:** the maintainers' regression test runs 3 times on the buggy code (it must fail 3/3) and 3 times on the fixed code (it must pass 3/3). The "buggy code" is the commit just before the fix, with only the fix's test file added, plus the test-only fixture files the fix adds or changes (§1.2 A). We also record what the project's own CI did on the PR day.
 
 ## 7. Tagging
 
