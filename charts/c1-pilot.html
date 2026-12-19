@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>C1 draft: who caught the bug?</title>
+<title>C1 pilot: who caught the bug?</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--paper-50:oklch(0.985 0.006 95);--paper-100:oklch(0.965 0.008 95);--paper-200:oklch(0.935 0.01 95);--paper-500:oklch(0.78 0.015 100);
@@ -31,7 +31,7 @@ figcaption{margin-top:16px;font:400 13px/1.5 var(--font-sans);color:var(--ink-60
 .fig-n{font-family:var(--font-mono);color:var(--ink-900)}
 .draft{display:inline-block;margin-top:16px;padding:4px 8px;border:1px dashed var(--amber);font:500 12px/1.4 var(--font-mono);color:var(--ink-900)}
 </style></head><body><main class="wrap">
-<div class="k">checks-vs-opinions · C1 draft</div>
+<div class="k">checks-vs-opinions · C1 pilot</div>
 <h2>Who caught the bug?</h2>
 <p class="dek">One pilot bug, read two ways: AI reviews of the pull request on the day it was opened, and the maintainers' later regression test run on the buggy and fixed code.</p>
 <figure>
@@ -59,7 +59,7 @@ figcaption{margin-top:16px;font:400 13px/1.5 var(--font-sans);color:var(--ink-60
   </svg>
   <div class="c-pct">100%</div>
 </div></section>
-<figcaption><span class="fig-n">Figure C1 (draft).</span> Bar = share caught. Amber = partial catch (not counted). Red whisker = 95% range (Wilson). Reviews: 3 reviewer setups × 2 prompts, 1 run each. Check: the fix's test, 3 runs on buggy code (must fail) and 3 on fixed code (must pass).</figcaption>
+<figcaption><span class="fig-n">Figure C1 (pilot, tags confirmed).</span> Bar = share caught. Amber = partial catch (not counted). Red whisker = 95% range (Wilson). Reviews: 3 reviewer setups × 2 prompts, 1 run each. Check: the fix's test, 3 runs on buggy code (must fail) and 3 on fixed code (must pass).</figcaption>
 
 </figure>
 </main></body></html>
