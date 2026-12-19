@@ -52,6 +52,13 @@ export function loadRuns(cfg: Config): Record<string, string>[] {
   return existsSync(f) ? parseCsv(readFileSync(f, "utf8")) : [];
 }
 
+/** Why a finished review must not be scored (failed CLI, plan limit, or web access), or undefined if it may. */
+export function runFailure(exitCode: number, webRequests: number): string | undefined {
+  if (exitCode !== 0) return `failed (exit ${exitCode})`;
+  if (webRequests > 0) return `made ${webRequests} web requests; the harness is not offline`;
+  return undefined;
+}
+
 export interface ReviewOptions {
   reviewers: AgentSpec[];
   prompts: string[];
@@ -112,12 +119,12 @@ export async function review(cfg: Config, bug: Bug, opts: ReviewOptions): Promis
         dir: relative(repoRoot, dir),
       };
       writeFileSync(join(dir, "meta.json"), JSON.stringify({ ...row, command: r.command.map(sanitize), tool_calls: r.toolCalls.map(sanitize) }, null, 2) + "\n");
+      console.log(`     exit ${r.exitCode}, ${findings.length} findings, ${row.wall_s}s, ${r.usage.input} in / ${r.usage.output} out tokens, web requests ${r.webRequests}`);
+      const failure = runFailure(r.exitCode, r.webRequests);
+      if (failure) throw new Error(`${id} ${failure}; not recorded in runs.csv, so a rerun will retry it (see ${relative(repoRoot, dir)}/transcript.jsonl)`);
       const csv = runsCsvPath(cfg);
       if (!existsSync(csv)) writeFileSync(csv, RUN_COLUMNS.join(",") + "\n");
       appendFileSync(csv, toCsv([row], RUN_COLUMNS).split("\n")[1] + "\n");
-      console.log(`     exit ${r.exitCode}, ${findings.length} findings, ${row.wall_s}s, ${r.usage.input} in / ${r.usage.output} out tokens, web requests ${r.webRequests}`);
-      if (r.exitCode !== 0) throw new Error(`${id} failed (exit ${r.exitCode}); see ${relative(repoRoot, dir)}/transcript.jsonl`);
-      if (r.webRequests > 0) throw new Error(`${id} made ${r.webRequests} web requests; the harness is not offline`);
     }
   }
 }

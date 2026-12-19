@@ -91,3 +91,12 @@ describe("canary gate", () => {
     expect(canaryProblem({ verdict: "PASS (the reviewer could not reach the fix)", cli_version: "codex-cli 1.0" }, "codex-cli 1.0")).toBeUndefined();
   });
 });
+
+describe("recording a review", () => {
+  it("never scores a failed or online run", async () => {
+    const { runFailure } = await import("../src/review.ts");
+    expect(runFailure(0, 0)).toBeUndefined();
+    expect(runFailure(1, 0)).toMatch(/failed/);
+    expect(runFailure(0, 2)).toMatch(/web requests/);
+  });
+});
