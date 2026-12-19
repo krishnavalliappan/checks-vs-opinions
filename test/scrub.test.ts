@@ -2,6 +2,10 @@ import { homedir } from "node:os";
 import { describe, expect, it } from "vitest";
 import { scrub, scrubFindings } from "../src/scrub.ts";
 
+const BEARER = ["abc.DEF-123", "_456.ghiJKL", "mnop7890"].join("");
+const ACCESS = ["Zx9Qw8Er7Ty6", "Ui5Op4As3Df2", "Gh1Jk0LzXcVbNm"].join("");
+const REFRESH = ["rt_9f8e7d6c5b4a", "39281706f5e4d3c2b1a0"].join("");
+
 const FIXTURE = [
   "contact: jane.doe@example.com and ops+alerts@corp.example.org",
   `path: ${homedir()}/.codex/auth.json and /Users/someone/work and /home/dev/.ssh/id_ed25519`,
@@ -10,9 +14,9 @@ const FIXTURE = [
   "github: gh" + "p_AbCdEf0123456789AbCdEf0123456789AbCd and github_" + "pat_11AAAAAAA0123456789_abcdefghijABCDEFGHIJ",
   "slack: xox" + "b-123456789012-123456789012-AbCdEf0123456789AbCdEf01",
   "aws: AK" + "IAIOSFODNN7EXAMPLE",
-  "header: Authorization: Bearer abc.DEF-123_456.ghiJKLmnop7890",
+  `header: Authorization: Bearer ${BEARER}`,
   "jwt: ey" + "JhbGciOiJIUzI1NiJ9.ey" + "JzdWIiOiIxMjM0NTY3ODkwIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
-  'json: {"access_token":"Zx9Qw8Er7Ty6Ui5Op4As3Df2Gh1Jk0LzXcVbNm","refresh_token":"rt_9f8e7d6c5b4a39281706f5e4d3c2b1a0"}',
+  `json: {"access_token":"${ACCESS}","refresh_token":"${REFRESH}"}`,
 ].join("\n");
 
 const SECRETS = [
@@ -27,10 +31,10 @@ const SECRETS = [
   "github_" + "pat_11AAAAAAA",
   "xox" + "b-123456789012",
   "AK" + "IAIOSFODNN7EXAMPLE",
-  "abc.DEF-123_456.ghiJKLmnop7890",
+  BEARER,
   "ey" + "JhbGciOiJIUzI1NiJ9",
-  "Zx9Qw8Er7Ty6Ui5Op4As3Df2Gh1Jk0LzXcVbNm",
-  "rt_9f8e7d6c5b4a39281706f5e4d3c2b1a0",
+  ACCESS,
+  REFRESH,
 ];
 
 describe("privacy scrub", () => {
