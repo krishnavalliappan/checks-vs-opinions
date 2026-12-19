@@ -13,6 +13,7 @@ export interface AgentSpec {
 
 export interface RepoCheck {
   install: string;
+  build?: string;
   test: string;
 }
 

@@ -1,2 +1,64 @@
-# one-reviewer-or-three
-Does a second and third AI code reviewer catch more real bugs? A small, reproducible experiment on known-bug PRs.
+# checks-vs-opinions
+
+Do AI code reviews catch real bugs that the maintainers' own regression tests catch? A small, reproducible experiment.
+
+For each known bug, we take the pull request that added it and ask AI reviewers to review it **as on the day it was opened** (no web, no later history). Then we run the regression test that the maintainers added later: 3 times on the buggy code (it must fail) and 3 times on the fixed code (it must pass).
+
+- **Rules:** [METHODOLOGY.md](METHODOLOGY.md) (written before the data).
+- **Settings:** [experiment.config.json](experiment.config.json) (models, reasoning levels, prompts, run counts, cutoff date).
+- **Bugs:** [prs.csv](prs.csv).
+- **Changes to rules or data:** [CHANGELOG.md](CHANGELOG.md).
+
+## Status
+
+Pilot only (S1): one pre-cutoff bug, vitejs/vite#21103 (fixed by vitejs/vite#21166). The pilot tests the harness and the method. It is not a result. The main set of 36 post-cutoff bugs comes next.
+
+| Arm | Pilot result (vite#21103) |
+|---|---|
+| AI review | See [results/pilot/vite-21103/scores.csv](results/pilot/vite-21103/scores.csv) (tags pending the owner's confirmation) |
+| Check | See [results/pilot/vite-21103/check.json](results/pilot/vite-21103/check.json) |
+
+Draft chart: [charts/c1-pilot.html](charts/c1-pilot.html), data in [charts/c1-pilot.csv](charts/c1-pilot.csv).
+
+## Quickstart
+
+You need Node 22.12+, pnpm, git, and the two CLIs signed in to your own plans: [Claude Code](https://docs.claude.com/en/docs/claude-code) (`claude`) and the [Codex CLI](https://github.com/openai/codex) (`codex`). No API keys: if `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` is set, `doctor` stops.
+
+```sh
+pnpm install
+pnpm cvo doctor                 # checks versions and logins, then the network canary must FAIL to reach the fix PR
+pnpm cvo review vite-21103      # 6 reviews: 3 reviewer setups x 2 prompts (add --dry-run to only print the commands)
+pnpm cvo check vite-21103       # the maintainers' test: 3x on buggy code (must fail), 3x on fixed code (must pass)
+```
+
+Other steps:
+
+| Command | What it does |
+|---|---|
+| `pnpm cvo prepare <bug>` | Builds the PR-day checkout in `~/.cache/cvo/ws/<bug>`: the code before the PR plus the PR's change, two commits, no later history. Refuses if anything later is found |
+| `pnpm cvo tag <bug>` | Removes model names, shuffles, and runs the two blind AI taggers. Disagreements go to a tie-breaker (`--tiebreak <answer.json>`) |
+| `pnpm cvo charts` | Draws chart C1 from the data and checks that every bar matches its CSV |
+| `--dry-run` | On any step: shows what would run, without calling a model or running tests |
+
+`review` and `check` run one job at a time. `check` keeps vitest at 2 workers. Data (mirrors, checkouts, installs) goes to `~/.cache/cvo` (`CVO_DATA_DIR` to change it).
+
+## How the reviewers are fenced in
+
+- **Codex** (`codex exec --json`): a separate `CODEX_HOME` with only a link to your login (removed after each run) and a permission profile that can read only the checkout and the Codex install. No writes, no network, web search off.
+- **Claude Code** (`claude -p --output-format json`): `--safe-mode` (no CLAUDE.md, hooks or plugins), only Read, Grep and Glob. Edit, Write, Bash, WebFetch and WebSearch are off, and reads outside the checkout are refused.
+- The canary in `doctor` asks each harness to open the fix PR. Both must answer `CANARY_BLOCKED`. Logs are in [results/doctor/](results/doctor/).
+
+## What is saved per review
+
+`results/<set>/<bug>/reviews/<reviewer>__<prompt>__r<n>/`: the exact prompt, the final answer, the full CLI transcript (home folder and e-mail addresses removed) and `meta.json`. One row per run goes to [results/runs.csv](results/runs.csv): CLI version, model, reasoning level, date, tokens from the CLI's own JSON, and wall time.
+
+## Limits
+
+- A pilot of one bug says nothing about how often reviews catch bugs.
+- The pilot bug is visible in the diff, so it is an easy case for a review.
+- Codex's JSON does not name the model it used; we log the model we asked for.
+- `list_price_usd` is what Claude Code reports at list price. Runs use plan logins, so nothing is charged.
+
+## Licence
+
+Code: MIT ([LICENSE](LICENSE)). Data and results: CC BY 4.0 ([LICENSE-DATA](LICENSE-DATA)).
