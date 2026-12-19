@@ -1,3 +1,3 @@
 bug,label,arm,unit,n,caught,partial,missed,undecided,rate,low95,high95,status
-vite-21103,vite#21103 · logic · pre-cutoff pilot,review,AI reviews,6,6,0,0,0,1.000,0.610,1.000,confirmed
+vite-21103,vite#21103 · logic · pre-cutoff pilot,review,AI reviews,12,12,0,0,0,1.000,0.758,1.000,draft: tags pending the owner's confirmation
 vite-21103,vite#21103 · logic · pre-cutoff pilot,check,"test runs (3 buggy must fail, 3 fixed must pass)",6,6,0,0,0,1.000,0.610,1.000,measured

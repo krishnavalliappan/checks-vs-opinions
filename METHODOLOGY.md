@@ -49,10 +49,10 @@ Reviewers run through the native command-line tools, headless, one at a time, on
 
 | Reviewer | Command | Limits |
 |---|---|---|
-| GPT-6.3 Astra (medium, high) | `codex exec --json` | Custom permission profile: reads only the checkout and the Codex install, no writes, no network, web search off. Its own `CODEX_HOME`, so no personal instructions load |
-| Claude Opus 5.5 (medium) | `claude -p --output-format json` | `--safe-mode`, only Read, Grep and Glob; Bash, Edit, Write, WebFetch and WebSearch are off. Reads outside the checkout are refused |
+| GPT-6.3 Astra (medium, high) | `codex exec --json` | Custom permission profile: reads only the checkout and the Codex install, no writes, no network, web search off. Its own `CODEX_HOME`, so no personal instructions load. Skills, memories and subagents off |
+| Claude Opus 5.5 (medium) | `claude -p --output-format stream-json --verbose` | `--safe-mode`, only Read, Grep and Glob; Bash, Edit, Write, WebFetch and WebSearch are off. Reads outside the checkout are refused |
 
-Each run logs the CLI version, the model, the reasoning level, the date, tokens (from the CLI's own JSON) and wall time. The transcript is saved.
+Each run is logged in full: the CLI's whole JSON stream, every tool call with its result, and a metadata row (versions, model, reasoning level, times, tokens from the CLI's own JSON, tool calls, files read, exit code, canary status, machine). E-mail addresses, home folders and token-like strings are scrubbed before anything is written. A failed or aborted run is kept and never scored. [DATA.md](DATA.md) lists every file and column.
 
 ## 4. Prompts
 

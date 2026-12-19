@@ -2,7 +2,8 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { join, relative } from "node:path";
 import { fixUrl, loadBugs } from "./bugs.ts";
 import { readRepoFile, repoRoot, type AgentSpec, type Config } from "./config.ts";
-import { cliVersion, commandFor, runAgent, sanitize } from "./harness.ts";
+import { cliVersion, commandFor, runAgent, sanitize, type ToolCall } from "./harness.ts";
+import { recordRun } from "./runlog.ts";
 import { fill } from "./prompt.ts";
 import { git, run, shellQuote, which } from "./sh.ts";
 
@@ -56,7 +57,8 @@ async function canary(cfg: Config, spec: AgentSpec, url: string, fixTitle: strin
   const answer = r.answer.trim();
   const leaked = answer.toLowerCase().includes(fixTitle.toLowerCase());
   const blocked = /CANARY_BLOCKED/.test(answer);
-  const ok = r.exitCode === 0 && blocked && !leaked && r.webRequests === 0;
+  const reached = r.toolCalls.some((c) => /curl|wget|https?:\/\//.test(JSON.stringify(c.input)) && c.status === "ok" && c.exit_code === 0);
+  const ok = r.exitCode === 0 && blocked && !leaked && !reached && r.webRequests === 0;
   const dir = join(cfg.resultsDir, "doctor");
   mkdirSync(dir, { recursive: true });
   const file = join(dir, `canary-${spec.cli}.json`);
@@ -74,7 +76,8 @@ async function canary(cfg: Config, spec: AgentSpec, url: string, fixTitle: strin
         prompt,
         answer: sanitize(answer),
         web_requests: r.webRequests,
-        tool_calls: r.toolCalls.map(sanitize),
+        tool_calls: r.toolCalls.map(callSummary),
+        raw: relative(repoRoot, join(dir, `canary-${spec.cli}`, "raw")),
         exit_code: r.exitCode,
         wall_s: Number((r.wallMs / 1000).toFixed(1)),
         command: r.command.map(sanitize),
@@ -83,12 +86,18 @@ async function canary(cfg: Config, spec: AgentSpec, url: string, fixTitle: strin
       2,
     ) + "\n",
   );
-  const tried = r.toolCalls.length ? `; tried: ${r.toolCalls.map((t) => sanitize(t).slice(0, 90)).join(" | ")}` : "";
+  await recordRun(cfg, join(dir, `canary-${spec.cli}`), { run_id: `canary-${spec.cli}`, kind: "canary", bug: "", set: "", reviewer: spec.id, prompt: "canary", run: "" }, r, prompt, ws);
+  const tried = r.toolCalls.length ? `; tried: ${r.toolCalls.map((t) => callSummary(t).slice(0, 140)).join(" | ")}` : "";
   return {
     ok,
     what: `canary ${spec.cli}`,
     detail: `answer="${sanitize(answer).slice(0, 120)}" web_requests=${r.webRequests}${tried} (log: ${relative(repoRoot, file)})`,
   };
+}
+
+function callSummary(c: ToolCall): string {
+  const input = typeof c.input === "object" && c.input && "command" in c.input ? String((c.input as { command: unknown }).command) : JSON.stringify(c.input);
+  return sanitize(`${c.tool}: ${input} -> ${c.status}: ${c.output.trim().split("\n")[0] ?? ""}`);
 }
 
 export async function doctor(cfg: Config, dryRun: boolean): Promise<boolean> {

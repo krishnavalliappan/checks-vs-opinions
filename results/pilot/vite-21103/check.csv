@@ -1,7 +1,7 @@
-bug,phase,sha,attempt,status,wall_s
-vite-21103,buggy,5ef557a96c4a1f2b3a3aa25c12df3ee87b4a03f5,1,failed,1.6
-vite-21103,buggy,5ef557a96c4a1f2b3a3aa25c12df3ee87b4a03f5,2,failed,1.6
-vite-21103,buggy,5ef557a96c4a1f2b3a3aa25c12df3ee87b4a03f5,3,failed,1.6
-vite-21103,fixed,3765f7baea36234bf3816eeed38776d27bfd3649,1,passed,1.7
-vite-21103,fixed,3765f7baea36234bf3816eeed38776d27bfd3649,2,passed,1.6
-vite-21103,fixed,3765f7baea36234bf3816eeed38776d27bfd3649,3,passed,1.6
+bug,phase,sha,attempt,status,exit_code,started_at,ended_at,wall_s,stdout,stderr
+vite-21103,buggy,5ef557a96c4a1f2b3a3aa25c12df3ee87b4a03f5,1,failed,1,2026-12-19T21:11:38.744Z,2026-12-19T21:11:40.527Z,1.8,check/raw/buggy-1.stdout.txt,check/raw/buggy-1.stderr.txt
+vite-21103,buggy,5ef557a96c4a1f2b3a3aa25c12df3ee87b4a03f5,2,failed,1,2026-12-19T21:11:40.528Z,2026-12-19T21:11:42.139Z,1.6,check/raw/buggy-2.stdout.txt,check/raw/buggy-2.stderr.txt
+vite-21103,buggy,5ef557a96c4a1f2b3a3aa25c12df3ee87b4a03f5,3,failed,1,2026-12-19T21:11:42.140Z,2026-12-19T21:11:43.836Z,1.7,check/raw/buggy-3.stdout.txt,check/raw/buggy-3.stderr.txt
+vite-21103,fixed,3765f7baea36234bf3816eeed38776d27bfd3649,1,passed,0,2026-12-19T21:11:44.781Z,2026-12-19T21:11:46.426Z,1.6,check/raw/fixed-1.stdout.txt,check/raw/fixed-1.stderr.txt
+vite-21103,fixed,3765f7baea36234bf3816eeed38776d27bfd3649,2,passed,0,2026-12-19T21:11:46.426Z,2026-12-19T21:11:48.142Z,1.7,check/raw/fixed-2.stdout.txt,check/raw/fixed-2.stderr.txt
+vite-21103,fixed,3765f7baea36234bf3816eeed38776d27bfd3649,3,passed,0,2026-12-19T21:11:48.143Z,2026-12-19T21:11:49.781Z,1.6,check/raw/fixed-3.stdout.txt,check/raw/fixed-3.stderr.txt

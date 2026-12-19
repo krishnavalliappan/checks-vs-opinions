@@ -5,7 +5,8 @@ import { loadConfig, type Config } from "./config.ts";
 import { doctor } from "./doctor.ts";
 import { prepareWorkspace, workspacePath } from "./prepare.ts";
 import { review } from "./review.ts";
-import { tag } from "./tag.ts";
+import { confirm, tag } from "./tag.ts";
+import { writeFindingsTable } from "./findings-table.ts";
 import { charts } from "./charts.ts";
 import { oneBug } from "./one-bug.ts";
 import { prepareInput } from "./workspace.ts";
@@ -21,8 +22,15 @@ Steps:
       --run <n>          run number (default: 1)
       --force            redo a run that is already in results/runs.csv
   check <bug>          Run the maintainers' test 3x on buggy code (must fail) and 3x on fixed code (must pass)
-  tag <bug>            Blind, shuffled tagging by the two AI taggers
+  tag <bug>            Blind, shuffled tagging by the two AI taggers, one review run at a time
+      --run <n>          which review run to tag (default: 1)
       --tiebreak <file>  merge the tie-breaker's JSON answer for disputed findings
+      --tiebreak-raw <file>  keep the tie-breaker's raw thread (JSON) in its raw/ folder
+  confirm <bug>        Record the owner's confirmation of tags (owner_confirmed=yes + time)
+      --run <n>          review run (default: 1)
+      --ids <F01,F02>    only these findings (default: every tag in the run)
+      --at <ISO time>    when the owner confirmed (default: now)
+  findings <bug>       Rebuild findings.csv: every part of every review answer, with file, line and diff position
   charts               Draw chart C1 from the data and check it matches
   one-bug              Replay the S2 example: its test at the test commit (must FAIL), then at the fix commit (must PASS); draws C4
 
@@ -52,6 +60,9 @@ async function main(): Promise<number> {
       run: { type: "string", default: "1" },
       force: { type: "boolean", default: false },
       tiebreak: { type: "string" },
+      "tiebreak-raw": { type: "string" },
+      ids: { type: "string" },
+      at: { type: "string" },
       help: { type: "boolean", short: "h", default: false },
     },
   });
@@ -95,7 +106,13 @@ async function main(): Promise<number> {
       return ok ? 0 : 1;
     }
     case "tag":
-      for (const bug of bugsFor(cfg, bugId)) await tag(cfg, bug, { dryRun, tiebreak: values.tiebreak });
+      for (const bug of bugsFor(cfg, bugId)) await tag(cfg, bug, { dryRun, run: Number(values.run), tiebreak: values.tiebreak, tiebreakRaw: values["tiebreak-raw"] });
+      return 0;
+    case "confirm":
+      for (const bug of bugsFor(cfg, bugId)) confirm(cfg, bug, { run: Number(values.run), ids: values.ids?.split(",").map((x) => x.trim()).filter(Boolean), at: values.at, dryRun });
+      return 0;
+    case "findings":
+      for (const bug of bugsFor(cfg, bugId)) console.log(`${bug.id}: ${await writeFindingsTable(cfg, bug)} rows in findings.csv`);
       return 0;
     case "one-bug":
       return (await oneBug(dryRun)) ? 0 : 1;

@@ -72,7 +72,10 @@
       "browser_use",
       "computer_use",
       "image_generation",
-      "in_app_browser"
+      "in_app_browser",
+      "memories",
+      "chronicle",
+      "goals"
     ],
     "claudeTools": "Read,Grep,Glob",
     "claudeDisallowedTools": "Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch"

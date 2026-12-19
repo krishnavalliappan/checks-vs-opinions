@@ -108,10 +108,74 @@ describe("owner confirmations", () => {
     const { join } = await import("node:path");
     const { previousConfirmations } = await import("../src/tag.ts");
     const f = join(mkdtempSync(join(tmpdir(), "cvo-tags-")), "tags.csv");
-    writeFileSync(f, "finding,run_id,item,final_tag,owner_confirmed\nF01,r1,1,caught,yes\nF02,r1,2,noise,pending\n");
+    writeFileSync(f, "finding,run_id,item,final_tag,owner_confirmed,owner_confirmed_at\nF01,r1,1,caught,yes,2026-12-19T20:28:00Z\nF02,r1,2,noise,pending,\n");
     const m = previousConfirmations(f);
-    expect(m.get("r1#1#caught")).toBe("yes");
+    expect(m.get("r1#1#caught")).toEqual({ status: "yes", at: "2026-12-19T20:28:00Z" });
     expect(m.get("r1#1#partial")).toBeUndefined();
-    expect(m.get("r1#2#noise")).toBe("pending");
+    expect(m.get("r1#2#noise")?.status).toBe("pending");
+  });
+});
+
+describe("review runs of a bug", () => {
+  it("include run 1's rows, written before runs.csv had a kind column, and leave out taggers and other bugs", async () => {
+    const { mkdtempSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { reviewRuns } = await import("../src/review.ts");
+    const dir = mkdtempSync(join(tmpdir(), "cvo-runs-"));
+    writeFileSync(join(dir, "runs.csv"), "run_id,kind,bug,run\nb__a__plain__r1,,b,1\nb__a__plain__r2,review,b,2\nb__tag__x__r2,tagger,b,2\nc__a__plain__r1,review,c,1\n");
+    const ids = reviewRuns({ resultsDir: dir } as never, "b").map((r) => r.run_id);
+    expect(ids).toEqual(["b__a__plain__r1", "b__a__plain__r2"]);
+  });
+});
+
+
+describe("a tagger run", () => {
+  it("fails, and is kept out of the scored files, when its answer is not valid tags", async () => {
+    const { taggerFailure } = await import("../src/tag.ts");
+    const ok = '{"tags":[{"id":"F01","tag":"caught","evidence":"x","reason":"y"}]}';
+    const run = { exitCode: 0, webRequests: 0, timedOut: false, answer: ok };
+    expect(taggerFailure(run, ["F01"])).toBeUndefined();
+    expect(taggerFailure({ ...run, answer: "I could not decide." }, ["F01"])).toMatch(/^invalid answer: no JSON/);
+    expect(taggerFailure(run, ["F01", "F02"])).toMatch(/^invalid answer: not tagged: F02/);
+    expect(taggerFailure({ ...run, interrupted: true }, ["F01"])).toBe("interrupted");
+  });
+});
+
+describe("scores.csv", () => {
+  it("counts a tagged run's review with no numbered findings as a miss", async () => {
+    const { mkdtempSync, mkdirSync, readFileSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { parseCsv } = await import("../src/csv.ts");
+    const { writeScores } = await import("../src/tag.ts");
+    const resultsDir = mkdtempSync(join(tmpdir(), "cvo-scores-"));
+    const base = join(resultsDir, "pilot", "b");
+    mkdirSync(base, { recursive: true });
+    writeFileSync(join(resultsDir, "runs.csv"), "run_id,kind,bug,reviewer,prompt,run\nb__x__plain__r2,review,b,x,plain,2\nb__y__plain__r2,review,b,y,plain,2\nb__y__plain__r3,review,b,y,plain,3\n");
+    writeFileSync(join(base, "tags.csv"), "finding,run_id,item,final_tag,owner_confirmed\nR2-F01,b__x__plain__r2,1,caught,yes\n");
+    writeScores({ resultsDir } as never, { id: "b", set: "pilot" } as never);
+    const rows = parseCsv(readFileSync(join(base, "scores.csv"), "utf8"));
+    expect(rows.map((r) => [r.run_id, r.outcome, r.findings, r.owner_confirmed])).toEqual([
+      ["b__x__plain__r2", "caught", "1", "yes"],
+      ["b__y__plain__r2", "missed", "0", "n/a"],
+    ]);
+  });
+});
+
+describe("cvo confirm", () => {
+  it("refuses to confirm a tag that is still disputed", async () => {
+    const { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { confirm } = await import("../src/tag.ts");
+    const resultsDir = mkdtempSync(join(tmpdir(), "cvo-confirm-"));
+    const base = join(resultsDir, "pilot", "b");
+    mkdirSync(base, { recursive: true });
+    const tags = "finding,run_id,item,final_tag,owner_confirmed\nR2-F01,b__x__plain__r2,1,caught,pending\nR2-F02,b__x__plain__r2,2,disputed,pending\n";
+    writeFileSync(join(base, "tags.csv"), tags);
+    expect(() => confirm({ resultsDir } as never, { id: "b", set: "pilot" } as never, { run: 2, dryRun: false })).toThrow(/R2-F02.*disputed/);
+    expect(readFileSync(join(base, "tags.csv"), "utf8")).toBe(tags);
+    expect(existsSync(join(base, "confirmations.jsonl"))).toBe(false);
   });
 });

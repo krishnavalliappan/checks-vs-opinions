@@ -15,7 +15,7 @@ Pilot only (S1): one pre-cutoff bug, vitejs/vite#21103 (fixed by vitejs/vite#211
 
 | Arm | Pilot result (vite#21103) |
 |---|---|
-| AI review | See [results/pilot/vite-21103/scores.csv](results/pilot/vite-21103/scores.csv) (all 21 tags confirmed by the owner on 2026-12-19) |
+| AI review | See [results/pilot/vite-21103/scores.csv](results/pilot/vite-21103/scores.csv) (run 1: all 21 tags confirmed by the owner on 2026-12-19; run 2, fully logged: 25 tags pending) |
 | Check | See [results/pilot/vite-21103/check.json](results/pilot/vite-21103/check.json) |
 
 Chart C1 (pilot): [charts/c1-pilot.html](charts/c1-pilot.html), data in [charts/c1-pilot.csv](charts/c1-pilot.csv).
@@ -40,7 +40,9 @@ Other steps:
 | Command | What it does |
 |---|---|
 | `pnpm cvo prepare <bug>` | Builds the PR-day checkout in `~/.cache/cvo/ws/<bug>`: the code before the PR plus the PR's change, two commits, no later history. Refuses if anything later is found |
-| `pnpm cvo tag <bug>` | Removes model names, shuffles, and runs the two blind AI taggers. Disagreements go to a tie-breaker (`--tiebreak <answer.json>`) |
+| `pnpm cvo tag <bug> --run <n>` | Removes model names, shuffles, and runs the two blind AI taggers. Disagreements go to a tie-breaker (`--tiebreak <answer.json> --tiebreak-raw <thread.json>`) |
+| `pnpm cvo confirm <bug> --run <n>` | Records the owner's confirmation of a run's tags (`--ids` for some, `--at` for the time) |
+| `pnpm cvo findings <bug>` | Rebuilds findings.csv from the review answers |
 | `pnpm cvo one-bug` | Replays the S2 example in [e3-one-bug-two-runs/](e3-one-bug-two-runs/): the test fails at the test commit (expected 100, got 50), then passes at the fix commit. Draws figure C4 |
 | `pnpm cvo charts` | Draws chart C1 from the data and checks that every bar matches its CSV |
 | `--dry-run` | On any step: shows what would run, without calling a model or running tests |
@@ -49,13 +51,13 @@ Other steps:
 
 ## How the reviewers are fenced in
 
-- **Codex** (`codex exec --json`): a separate `CODEX_HOME` with only a link to your login (removed after each run) and a permission profile that can read only the checkout and the Codex install. No writes, no network, web search off.
-- **Claude Code** (`claude -p --output-format json`): `--safe-mode` (no CLAUDE.md, hooks or plugins), only Read, Grep and Glob. Edit, Write, Bash, WebFetch and WebSearch are off, and reads outside the checkout are refused.
+- **Codex** (`codex exec --json`): a separate `CODEX_HOME` with only a link to your login (removed after each run) and a permission profile that can read only the checkout and the Codex install. No writes, no network, web search off, no skills, memories or subagents.
+- **Claude Code** (`claude -p --output-format stream-json --verbose`): `--safe-mode` (no CLAUDE.md, hooks or plugins), only Read, Grep and Glob. Edit, Write, Bash, WebFetch and WebSearch are off, and reads outside the checkout are refused.
 - The canary in `doctor` asks each harness to open the fix PR. Both must answer `CANARY_BLOCKED`. Logs are in [results/doctor/](results/doctor/).
 
 ## What is saved per review
 
-`results/<set>/<bug>/reviews/<reviewer>__<prompt>__r<n>/`: the exact prompt, the final answer, the full CLI transcript (home folder and e-mail addresses removed) and `meta.json`. One row per run goes to [results/runs.csv](results/runs.csv): CLI version, model, reasoning level, date, tokens from the CLI's own JSON, and wall time.
+`results/<set>/<bug>/reviews/<reviewer>__<prompt>__r<n>/`: the exact prompt, the final answer, `meta.json`, and under `raw/` the CLI's full JSON stream (gzipped), every tool call with its result, and stderr. One row per run goes to [results/runs.csv](results/runs.csv) (versions, model, times, tokens, tool calls, files read, exit code, canary, machine), and one row per finding to `findings.csv`. Failed runs are kept in `raw/failed/` and never scored. E-mail addresses, home folders and token-like strings are scrubbed before anything is written. [DATA.md](DATA.md) describes every file and column.
 
 ## Limits
 

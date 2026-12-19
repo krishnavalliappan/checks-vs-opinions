@@ -6,6 +6,7 @@ import { repoRoot, type Config } from "./config.ts";
 import { toCsv } from "./csv.ts";
 import { ensureCommits } from "./prepare.ts";
 import { sanitize } from "./harness.ts";
+import { writeScrubbed } from "./scrub.ts";
 import { git, run, shellQuote } from "./sh.ts";
 import { fill } from "./prompt.ts";
 
@@ -14,8 +15,13 @@ export interface CheckRun {
   sha: string;
   attempt: number;
   status: "passed" | "failed" | "not-run";
+  exit_code: number;
+  started_at: string;
+  ended_at: string;
   wall_s: number;
   failure: string;
+  stdout: string;
+  stderr: string;
 }
 
 interface VitestJson {
@@ -78,18 +84,33 @@ export async function check(cfg: Config, bug: Bug, dryRun: boolean): Promise<boo
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
 
-  const sh = async (cmd: string) => {
+  const resDir = resultsDirFor(cfg, bug);
+  const rawDir = join(resDir, "check", "raw");
+  rmSync(rawDir, { recursive: true, force: true });
+  mkdirSync(rawDir, { recursive: true });
+  const steps: { step: string; command: string; exit_code: number; started_at: string; ended_at: string; wall_s: number; stdout: string; stderr: string }[] = [];
+  const clean = (t: string) => sanitize(t.replaceAll(dir, ".").replaceAll(out, "<out>"));
+  /** Runs one shell step and keeps its full stdout and stderr in check/raw/<name>.stdout.txt / .stderr.txt. */
+  const sh = async (cmd: string, name: string) => {
     console.log(`  $ ${cmd}`);
-    return run("sh", ["-c", cmd], { cwd: dir, env, timeoutMs: 30 * 60_000 });
+    const started_at = new Date().toISOString();
+    const r = await run("sh", ["-c", cmd], { cwd: dir, env, timeoutMs: 30 * 60_000 });
+    const stdout = join(rawDir, `${name}.stdout.txt`);
+    const stderr = join(rawDir, `${name}.stderr.txt`);
+    writeFileSync(stdout, clean(r.stdout));
+    writeFileSync(stderr, clean(r.stderr));
+    const rec = { step: name, command: clean(cmd), exit_code: r.code, started_at, ended_at: new Date().toISOString(), wall_s: Number((r.ms / 1000).toFixed(1)), stdout: relative(resDir, stdout), stderr: relative(resDir, stderr) };
+    steps.push(rec);
+    return { ...r, rec };
   };
-  const install = async () => {
+  const install = async (phase: string) => {
     const lock = createHash("sha256").update(readFileSync(join(dir, "pnpm-lock.yaml"))).digest("hex");
     const marker = join(dir, "node_modules", ".cvo-lock-sha");
     if (existsSync(marker) && readFileSync(marker, "utf8") === lock) {
       console.log("  (dependencies already installed for this lockfile)");
       return;
     }
-    const r = await sh(spec.install);
+    const r = await sh(spec.install, `${phase}-install`);
     if (r.code !== 0) throw new Error(`install failed:\n${(r.stdout + r.stderr).slice(-2000)}`);
     writeFileSync(marker, lock);
   };
@@ -103,17 +124,30 @@ export async function check(cfg: Config, bug: Bug, dryRun: boolean): Promise<boo
     console.log(`${phase}: ${sha.slice(0, 12)}`);
     await git(dir, ["checkout", "--quiet", "--force", "--detach", sha]);
     if (phase === "buggy") await git(dir, ["checkout", bug.fixSha, "--", bug.testFile]);
-    await install();
+    await install(phase);
     if (spec.build) {
-      const b = await sh(spec.build);
+      const b = await sh(spec.build, `${phase}-build`);
       if (b.code !== 0) throw new Error(`build failed:\n${(b.stdout + b.stderr).slice(-2000)}`);
     }
     for (let attempt = 1; attempt <= cfg.check.repeats; attempt++) {
       const jsonOut = join(out, `${phase}-${attempt}.json`);
-      const r = await sh(testCmd(jsonOut));
+      const r = await sh(testCmd(jsonOut), `${phase}-${attempt}`);
       let res: { status: CheckRun["status"]; failure: string } = { status: "not-run", failure: (r.stdout + r.stderr).slice(-1500) };
       if (existsSync(jsonOut)) res = testStatus(JSON.parse(readFileSync(jsonOut, "utf8")) as VitestJson, bug.testName);
-      runs.push({ phase, sha, attempt, status: res.status, wall_s: Number((r.ms / 1000).toFixed(1)), failure: sanitize(res.failure) });
+      if (existsSync(jsonOut)) writeFileSync(join(rawDir, `${phase}-${attempt}.vitest.json`), clean(readFileSync(jsonOut, "utf8")));
+      runs.push({
+        phase,
+        sha,
+        attempt,
+        status: res.status,
+        exit_code: r.code,
+        started_at: r.rec.started_at,
+        ended_at: r.rec.ended_at,
+        wall_s: r.rec.wall_s,
+        failure: clean(res.failure),
+        stdout: r.rec.stdout,
+        stderr: r.rec.stderr,
+      });
       console.log(`    -> ${res.status.toUpperCase()} (${(r.ms / 1000).toFixed(1)}s)`);
     }
   }
@@ -124,8 +158,6 @@ export async function check(cfg: Config, bug: Bug, dryRun: boolean): Promise<boo
   const ok = buggyFails === cfg.check.repeats && fixedPasses === cfg.check.repeats;
   const node = process.version;
   const pnpm = (await run("pnpm", ["--version"], { cwd: dir, env })).stdout.trim();
-  const resDir = resultsDirFor(cfg, bug);
-  mkdirSync(resDir, { recursive: true });
   const summary = {
     bug: bug.id,
     test_file: bug.testFile,
@@ -142,9 +174,10 @@ export async function check(cfg: Config, bug: Bug, dryRun: boolean): Promise<boo
     build: spec.build ?? "",
     test: spec.test,
     runs,
+    steps,
   };
-  writeFileSync(join(resDir, "check.json"), JSON.stringify(summary, null, 2) + "\n");
-  writeFileSync(join(resDir, "check.csv"), toCsv(runs.map((r) => ({ ...r, bug: bug.id })), ["bug", "phase", "sha", "attempt", "status", "wall_s"]));
+  writeScrubbed(join(resDir, "check.json"), JSON.stringify(summary, null, 2) + "\n");
+  writeScrubbed(join(resDir, "check.csv"), toCsv(runs.map((r) => ({ ...r, bug: bug.id })), ["bug", "phase", "sha", "attempt", "status", "exit_code", "started_at", "ended_at", "wall_s", "stdout", "stderr"]));
   console.log(`\ncheck ${bug.id}: buggy failed ${summary.buggy_failed}, fixed passed ${summary.fixed_passed} -> ${summary.verdict}`);
   console.log(`saved ${relative(repoRoot, join(resDir, "check.json"))}`);
   return ok;

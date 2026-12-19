@@ -2,6 +2,8 @@ import { spawn } from "node:child_process";
 
 export interface RunResult {
   code: number;
+  timedOut?: boolean;
+  interrupted?: boolean;
   stdout: string;
   stderr: string;
   ms: number;
@@ -13,6 +15,10 @@ export interface RunOptions {
   input?: string;
   timeoutMs?: number;
   echo?: boolean;
+  /** Filled with the time (ms after start) each stdout line arrived, for per-step timing. */
+  lineTimes?: number[];
+  /** On Ctrl-C or SIGTERM, stop the child and return what it wrote so far instead of dying with it. */
+  interruptible?: boolean;
 }
 
 export function run(cmd: string, args: string[], opts: RunOptions = {}): Promise<RunResult> {
@@ -25,19 +31,38 @@ export function run(cmd: string, args: string[], opts: RunOptions = {}): Promise
     });
     let stdout = "";
     let stderr = "";
-    const timer = opts.timeoutMs ? setTimeout(() => child.kill("SIGTERM"), opts.timeoutMs) : undefined;
-    child.stdout.on("data", (d: Buffer) => {
-      stdout += d.toString();
-      if (opts.echo) process.stdout.write(d);
+    let timedOut = false;
+    let interrupted = false;
+    const onSignal = () => {
+      interrupted = true;
+      child.kill("SIGINT");
+    };
+    if (opts.interruptible) for (const s of ["SIGINT", "SIGTERM"] as const) process.on(s, onSignal);
+    const timer = opts.timeoutMs
+      ? setTimeout(() => {
+          timedOut = true;
+          child.kill("SIGTERM");
+        }, opts.timeoutMs)
+      : undefined;
+    child.stdout.setEncoding("utf8");
+    child.stderr.setEncoding("utf8");
+    child.stdout.on("data", (chunk: string) => {
+      if (opts.lineTimes) {
+        const now = Date.now() - start;
+        for (const c of chunk) if (c === "\n") opts.lineTimes.push(now);
+      }
+      stdout += chunk;
+      if (opts.echo) process.stdout.write(chunk);
     });
-    child.stderr.on("data", (d: Buffer) => {
-      stderr += d.toString();
-      if (opts.echo) process.stderr.write(d);
+    child.stderr.on("data", (chunk: string) => {
+      stderr += chunk;
+      if (opts.echo) process.stderr.write(chunk);
     });
     child.on("error", reject);
     child.on("close", (code) => {
       if (timer) clearTimeout(timer);
-      resolvePromise({ code: code ?? 1, stdout, stderr, ms: Date.now() - start });
+      for (const s of ["SIGINT", "SIGTERM"] as const) process.off(s, onSignal);
+      resolvePromise({ code: code ?? 1, timedOut, interrupted, stdout, stderr, ms: Date.now() - start });
     });
     child.stdin.end(opts.input ?? "");
   });
