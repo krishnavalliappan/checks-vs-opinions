@@ -1,0 +1,13 @@
+{
+  "tagger": "neon-4-medium",
+  "via": "T3 Code (Mac), provider antigravity, scratch thread, runtime approval-required, no code access",
+  "model_requested": "gemini-4-neon",
+  "thought_level": "medium",
+  "model_reported": "gemini-4-neon-medium",
+  "requested_at": "2026-12-19T20:04:53.987Z",
+  "started_at": "2026-12-19T20:04:57.043Z",
+  "completed_at": "2026-12-19T20:06:00.604Z",
+  "wall_s": 63.561,
+  "tool_calls": 0,
+  "note": "Tokens are not reported by T3 for this provider."
+}

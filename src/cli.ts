@@ -1,0 +1,113 @@
+import { parseArgs } from "node:util";
+import { findBug, loadBugs, type Bug } from "./bugs.ts";
+import { check } from "./check.ts";
+import { loadConfig, type Config } from "./config.ts";
+import { doctor } from "./doctor.ts";
+import { prepareWorkspace, workspacePath } from "./prepare.ts";
+import { review } from "./review.ts";
+import { tag } from "./tag.ts";
+import { charts } from "./charts.ts";
+import { prepareInput } from "./workspace.ts";
+
+const HELP = `pnpm cvo <step> [bug] [options]
+
+Steps:
+  doctor               Check Node, git, the CLIs and their plan logins, then run the network canary
+  prepare <bug>        Build the PR-day checkout (code before the PR + the PR's change, no later history)
+  review <bug>         Run reviews through the native CLIs (read-only, no network)
+      --model <id|all>   reviewer id from experiment.config.json (default: all)
+      --prompt <name|all> plain, filter or all (default: all)
+      --run <n>          run number (default: 1)
+      --force            redo a run that is already in results/runs.csv
+  check <bug>          Run the maintainers' test 3x on buggy code (must fail) and 3x on fixed code (must pass)
+  tag <bug>            Blind, shuffled tagging by the two AI taggers
+      --tiebreak <file>  merge the tie-breaker's JSON answer for disputed findings
+  charts               Draw chart C1 from the data and check it matches
+
+  --dry-run            Show what would run, without calling a model or running tests
+  bug "all"            every bug in prs.csv
+`;
+
+function bugsFor(cfg: Config, id: string | undefined): Bug[] {
+  if (!id) throw new Error("this step needs a bug id (see prs.csv) or 'all'");
+  return id === "all" ? loadBugs(cfg) : [findBug(cfg, id)];
+}
+
+function pick<T extends { id: string }>(all: T[], want: string | undefined, kind: string): T[] {
+  if (!want || want === "all") return all;
+  const hit = all.filter((x) => x.id === want);
+  if (!hit.length) throw new Error(`unknown ${kind} "${want}"; choose one of: ${all.map((x) => x.id).join(", ")}`);
+  return hit;
+}
+
+async function main(): Promise<number> {
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: {
+      "dry-run": { type: "boolean", default: false },
+      model: { type: "string" },
+      prompt: { type: "string" },
+      run: { type: "string", default: "1" },
+      force: { type: "boolean", default: false },
+      tiebreak: { type: "string" },
+      help: { type: "boolean", short: "h", default: false },
+    },
+  });
+  const [step, bugId] = positionals;
+  if (!step || values.help) {
+    console.log(HELP);
+    return step ? 0 : 1;
+  }
+  const cfg = loadConfig();
+  const dryRun = values["dry-run"];
+  switch (step) {
+    case "doctor":
+      return (await doctor(cfg, dryRun)) ? 0 : 1;
+    case "prepare":
+      for (const bug of bugsFor(cfg, bugId)) {
+        if (dryRun) {
+          console.log(`[dry-run] prepare ${bug.id}: ${bug.repo} parent ${bug.prParentSha.slice(0, 12)} + PR #${bug.pr} (${bug.prMergeSha.slice(0, 12)}) -> ${workspacePath(cfg.dataDir, bug.id)}`);
+          continue;
+        }
+        const ws = await prepareWorkspace(prepareInput(bug), cfg.dataDir);
+        console.log(`prepared ${bug.id} at ${ws}: 2 commits, no later history (checked)`);
+      }
+      return 0;
+    case "review": {
+      const run = Number(values.run);
+      if (!Number.isInteger(run) || run < 1) throw new Error("--run must be a whole number >= 1");
+      for (const bug of bugsFor(cfg, bugId)) {
+        await review(cfg, bug, {
+          reviewers: pick(cfg.reviewers, values.model, "reviewer"),
+          prompts: values.prompt && values.prompt !== "all" ? [values.prompt] : cfg.promptVariants,
+          run,
+          dryRun,
+          force: values.force,
+        });
+      }
+      return 0;
+    }
+    case "check": {
+      let ok = true;
+      for (const bug of bugsFor(cfg, bugId)) ok = (await check(cfg, bug, dryRun)) && ok;
+      return ok ? 0 : 1;
+    }
+    case "tag":
+      for (const bug of bugsFor(cfg, bugId)) await tag(cfg, bug, { dryRun, tiebreak: values.tiebreak });
+      return 0;
+    case "charts":
+      return (await charts(cfg, dryRun)) ? 0 : 1;
+    default:
+      console.error(`unknown step "${step}"\n`);
+      console.log(HELP);
+      return 1;
+  }
+}
+
+main().then(
+  (code) => process.exit(code),
+  (err: unknown) => {
+    console.error(err instanceof Error ? err.message : err);
+    process.exit(1);
+  },
+);
