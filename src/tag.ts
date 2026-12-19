@@ -332,6 +332,8 @@ export function confirm(cfg: Config, bug: Bug, opts: { run: number; ids?: string
     const missing = opts.ids.filter((id) => !hits.some((h) => h.finding === id));
     if (missing.length) throw new Error(`not found in run ${opts.run}: ${missing.join(", ")}`);
   }
+  const open = hits.filter((h) => h.final_tag === "disputed").map((h) => h.finding);
+  if (open.length) throw new Error(`${open.join(", ")} still disputed; settle them first (tie-break or the owner's tag)`);
   if (opts.dryRun) {
     console.log(`[dry-run] would confirm ${hits.length} tags of ${bug.id} run ${opts.run} at ${at}`);
     return hits.length;

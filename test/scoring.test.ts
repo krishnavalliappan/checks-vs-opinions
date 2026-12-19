@@ -162,3 +162,20 @@ describe("scores.csv", () => {
     ]);
   });
 });
+
+describe("cvo confirm", () => {
+  it("refuses to confirm a tag that is still disputed", async () => {
+    const { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { confirm } = await import("../src/tag.ts");
+    const resultsDir = mkdtempSync(join(tmpdir(), "cvo-confirm-"));
+    const base = join(resultsDir, "pilot", "b");
+    mkdirSync(base, { recursive: true });
+    const tags = "finding,run_id,item,final_tag,owner_confirmed\nR2-F01,b__x__plain__r2,1,caught,pending\nR2-F02,b__x__plain__r2,2,disputed,pending\n";
+    writeFileSync(join(base, "tags.csv"), tags);
+    expect(() => confirm({ resultsDir } as never, { id: "b", set: "pilot" } as never, { run: 2, dryRun: false })).toThrow(/R2-F02.*disputed/);
+    expect(readFileSync(join(base, "tags.csv"), "utf8")).toBe(tags);
+    expect(existsSync(join(base, "confirmations.jsonl"))).toBe(false);
+  });
+});
