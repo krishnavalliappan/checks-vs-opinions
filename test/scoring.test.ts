@@ -81,3 +81,13 @@ describe("sanitize", () => {
     expect(sanitize("node_modules/.pnpm/@vitest+runner@4.0.14/x")).toBe("node_modules/.pnpm/@vitest+runner@4.0.14/x");
   });
 });
+
+describe("canary gate", () => {
+  it("clears a CLI only after a passing canary on the installed version", async () => {
+    const { canaryProblem } = await import("../src/doctor.ts");
+    expect(canaryProblem(undefined, "codex-cli 1.0")).toMatch(/no canary/);
+    expect(canaryProblem({ verdict: "FAIL (the reviewer may have reached the fix)", cli_version: "codex-cli 1.0" }, "codex-cli 1.0")).toMatch(/did not pass/);
+    expect(canaryProblem({ verdict: "PASS (the reviewer could not reach the fix)", cli_version: "codex-cli 0.9" }, "codex-cli 1.0")).toMatch(/installed now/);
+    expect(canaryProblem({ verdict: "PASS (the reviewer could not reach the fix)", cli_version: "codex-cli 1.0" }, "codex-cli 1.0")).toBeUndefined();
+  });
+});

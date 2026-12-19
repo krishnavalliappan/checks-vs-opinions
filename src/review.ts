@@ -10,6 +10,7 @@ import { reviewPrompt } from "./prompt.ts";
 import { shellQuote } from "./sh.ts";
 import { readyWorkspace } from "./workspace.ts";
 import { workspacePath } from "./prepare.ts";
+import { requireCanary } from "./doctor.ts";
 
 export const RUN_COLUMNS = [
   "run_id",
@@ -60,6 +61,7 @@ export interface ReviewOptions {
 }
 
 export async function review(cfg: Config, bug: Bug, opts: ReviewOptions): Promise<void> {
+  if (!opts.dryRun) await requireCanary(cfg, opts.reviewers.map((r) => r.cli));
   const ws = opts.dryRun ? workspacePath(cfg.dataDir, bug.id) : await readyWorkspace(cfg, bug);
   const done = new Set(loadRuns(cfg).map((r) => r.run_id));
   for (const spec of opts.reviewers) {

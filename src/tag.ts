@@ -10,6 +10,7 @@ import { loadRuns } from "./review.ts";
 import { shellQuote } from "./sh.ts";
 import { readyWorkspace } from "./workspace.ts";
 import { workspacePath } from "./prepare.ts";
+import { requireCanary } from "./doctor.ts";
 
 export const TAGS = ["caught", "partial", "real", "plausible", "noise"] as const;
 export type Tag = (typeof TAGS)[number];
@@ -168,6 +169,7 @@ export async function tag(cfg: Config, bug: Bug, opts: { dryRun: boolean; tiebre
   writeFileSync(join(tagDir, "findings-blind.json"), JSON.stringify(findings, null, 2) + "\n");
   writeFileSync(join(tagDir, "key.csv"), toCsv(key as unknown as Record<string, unknown>[], ["id", "run_id", "reviewer", "prompt", "item"]));
 
+  await requireCanary(cfg, cfg.taggers.map((t) => t.cli));
   const ws = await readyWorkspace(cfg, bug);
   const [a, b] = cfg.taggers;
   if (!a || !b) throw new Error("experiment.config.json needs two taggers");

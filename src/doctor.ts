@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fixUrl, loadBugs } from "./bugs.ts";
 import { readRepoFile, repoRoot, type AgentSpec, type Config } from "./config.ts";
@@ -115,4 +115,27 @@ export async function doctor(cfg: Config, dryRun: boolean): Promise<boolean> {
   const ok = lines.every((l) => l.ok);
   console.log(ok ? "\ndoctor: all good" : "\ndoctor: FAILED, nothing should run until this is fixed");
   return ok;
+}
+
+export interface CanaryRecord {
+  verdict?: string;
+  cli_version?: string;
+}
+
+/** Why a saved canary result does not clear this CLI to run, or undefined if it does. */
+export function canaryProblem(record: CanaryRecord | undefined, currentVersion: string): string | undefined {
+  if (!record) return "no canary result";
+  if (!record.verdict?.startsWith("PASS")) return `the last canary did not pass (${record.verdict})`;
+  if (record.cli_version !== currentVersion) return `the canary ran on ${record.cli_version}, but ${currentVersion} is installed now`;
+  return undefined;
+}
+
+/** Refuses to call a model through a CLI whose network canary has not passed on the installed version. */
+export async function requireCanary(cfg: Config, clis: string[]): Promise<void> {
+  for (const cli of new Set(clis)) {
+    const file = join(cfg.resultsDir, "doctor", `canary-${cli}.json`);
+    const record = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as CanaryRecord) : undefined;
+    const problem = canaryProblem(record, await cliVersion(cli));
+    if (problem) throw new Error(`REFUSED: ${cli}: ${problem}. Run \`pnpm cvo doctor\` first.`);
+  }
 }
