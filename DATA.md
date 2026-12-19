@@ -71,7 +71,7 @@ Run 1 of the pilot predates full logging. It has `transcript.jsonl` instead of `
 | harness_version | This repo's package version + commit; `-dirty` if the runner had uncommitted changes |
 | model_requested, model_reported | Model asked for; model the CLI says it ran (Codex does not report it, so it repeats the request) |
 | effort | Reasoning level |
-| prompt_sha256 | SHA-256 of prompt.md |
+| prompt_sha256 | SHA-256 of the prompt as sent. prompt.md is the scrubbed copy, identical unless the scrub changed something |
 | date, started_at, ended_at, wall_s | When it ran and how long it took |
 | tool_time_s | Sum of tool-call durations (from stream arrival times) |
 | input_tokens, cached_input_tokens, output_tokens, reasoning_tokens | Tokens from the CLI's JSON |

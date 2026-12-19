@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { writeScrubbed } from "./scrub.ts";
 import { arch, platform, release, type } from "node:os";
 import { join } from "node:path";
 import { repoRoot, type Config } from "./config.ts";
@@ -53,5 +54,5 @@ export function appendRow(file: string, row: Record<string, unknown>, columns: s
   const old = existsSync(file) ? parseCsv(readFileSync(file, "utf8")) : [];
   const header = existsSync(file) ? (readFileSync(file, "utf8").split("\n")[0] ?? "").split(",") : [];
   const cols = [...columns, ...header.filter((h) => h && !columns.includes(h))];
-  writeFileSync(file, toCsv([...old, row], cols));
+  writeScrubbed(file, toCsv([...old, row], cols));
 }

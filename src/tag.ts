@@ -1,4 +1,5 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendScrubbed, writeScrubbed } from "./scrub.ts";
 import { join, relative } from "node:path";
 import { resultsDirFor, type Bug } from "./bugs.ts";
 import { readRepoFile, repoRoot, type AgentSpec, type Config } from "./config.ts";
@@ -191,8 +192,8 @@ export async function tag(cfg: Config, bug: Bug, opts: TagOptions): Promise<void
     return;
   }
   mkdirSync(tagDir, { recursive: true });
-  writeFileSync(join(tagDir, "findings-blind.json"), JSON.stringify(findings, null, 2) + "\n");
-  writeFileSync(join(tagDir, "key.csv"), toCsv(key as unknown as Record<string, unknown>[], ["id", "run_id", "reviewer", "prompt", "item"]));
+  writeScrubbed(join(tagDir, "findings-blind.json"), JSON.stringify(findings, null, 2) + "\n");
+  writeScrubbed(join(tagDir, "key.csv"), toCsv(key as unknown as Record<string, unknown>[], ["id", "run_id", "reviewer", "prompt", "item"]));
 
   await requireCanary(cfg, cfg.taggers.map((t) => t.cli));
   const ws = await readyWorkspace(cfg, bug);
@@ -206,14 +207,14 @@ export async function tag(cfg: Config, bug: Bug, opts: TagOptions): Promise<void
   const tieDir = join(tagDir, cfg.tiebreaker.id);
   if (disputed.length) {
     mkdirSync(tieDir, { recursive: true });
-    writeFileSync(join(tieDir, "prompt.md"), tagPrompt(cfg, bug, disputed));
+    writeScrubbed(join(tieDir, "prompt.md"), tagPrompt(cfg, bug, disputed));
     if (opts.tiebreakRaw) {
       mkdirSync(join(tieDir, "raw"), { recursive: true });
       writeFileSync(join(tieDir, "raw", "t3-thread.json"), sanitize(readFileSync(opts.tiebreakRaw, "utf8")));
     }
     if (opts.tiebreak) {
-      const answer = readFileSync(opts.tiebreak, "utf8");
-      writeFileSync(join(tieDir, "answer.md"), sanitize(answer).trim() + "\n");
+      const answer = sanitize(readFileSync(opts.tiebreak, "utf8"));
+      writeFileSync(join(tieDir, "answer.md"), answer.trim() + "\n");
       tie = new Map(parseTagAnswer(answer, disputed.map((d) => d.id)).map((t) => [t.id, t]));
     } else if (existsSync(join(tieDir, "answer.md"))) {
       tie = new Map(parseTagAnswer(readFileSync(join(tieDir, "answer.md"), "utf8"), disputed.map((d) => d.id)).map((t) => [t.id, t]));
@@ -259,7 +260,7 @@ export async function tag(cfg: Config, bug: Bug, opts: TagOptions): Promise<void
   const others = existsSync(tagsFile) ? parseCsv(readFileSync(tagsFile, "utf8")).filter((r) => r.run_id && runOf(r.run_id) !== opts.run) : [];
   const all = [...others, ...rows].sort((x, y) => runOf(String(x.run_id)) - runOf(String(y.run_id)) || String(x.finding).localeCompare(String(y.finding)));
   const cols = Object.keys(rows[0] ?? {});
-  writeFileSync(tagsFile, toCsv(all, cols));
+  writeScrubbed(tagsFile, toCsv(all, cols));
   writeScores(cfg, bug);
 
   const agree = findings.length - disputed.length;
@@ -297,7 +298,7 @@ export function writeScores(cfg: Config, bug: Bug): void {
       owner_confirmed: mineRows.length > 0 && mineRows.every((x) => x.owner_confirmed === "yes") ? "yes" : "pending",
     };
   });
-  writeFileSync(join(base, "scores.csv"), toCsv(scores, Object.keys(scores[0] ?? {})));
+  writeScrubbed(join(base, "scores.csv"), toCsv(scores, Object.keys(scores[0] ?? {})));
   for (const s of scores) console.log(`  ${String(s.run_id).padEnd(44)} ${s.outcome.padEnd(9)} noise ${s.noise}/${s.findings}  confirmed=${s.owner_confirmed}`);
 }
 
@@ -325,9 +326,9 @@ export function confirm(cfg: Config, bug: Bug, opts: { run: number; ids?: string
   for (const h of hits) {
     h.owner_confirmed = "yes";
     h.owner_confirmed_at = at;
-    appendFileSync(join(base, "confirmations.jsonl"), JSON.stringify({ at, bug: bug.id, finding: h.finding, run_id: h.run_id, item: h.item, final_tag: h.final_tag, by: "owner" }) + "\n");
+    appendScrubbed(join(base, "confirmations.jsonl"), JSON.stringify({ at, bug: bug.id, finding: h.finding, run_id: h.run_id, item: h.item, final_tag: h.final_tag, by: "owner" }) + "\n");
   }
-  writeFileSync(file, toCsv(rows, cols));
+  writeScrubbed(file, toCsv(rows, cols));
   writeScores(cfg, bug);
   console.log(`confirmed ${hits.length} tags of ${bug.id} run ${opts.run} at ${at}`);
   return hits.length;

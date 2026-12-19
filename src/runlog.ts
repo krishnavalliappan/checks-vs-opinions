@@ -3,7 +3,7 @@ import { join, relative } from "node:path";
 import { repoRoot, type Config } from "./config.ts";
 import { appendRow, canaryStatus, machineInfo, sha256 } from "./env.ts";
 import { saveRaw, type AgentRun } from "./harness.ts";
-import { scrub } from "./scrub.ts";
+import { scrub, writeScrubbed } from "./scrub.ts";
 
 export const RUN_COLUMNS = [
   "run_id",
@@ -118,7 +118,7 @@ export async function runMeta(cfg: Config, id: RunIdentity, r: AgentRun, prompt:
  */
 export async function recordRun(cfg: Config, dir: string, id: RunIdentity, r: AgentRun, prompt: string, ws: string, opts: { findings?: number; failure?: string } = {}) {
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, "prompt.md"), prompt);
+  writeScrubbed(join(dir, "prompt.md"), prompt);
   writeFileSync(join(dir, "answer.md"), scrub(r.answer) + "\n");
   const rawBytes = saveRaw(dir, r, ws);
   const meta = await runMeta(cfg, id, r, prompt, { findings: opts.findings, dir, rawBytes, failure: opts.failure });

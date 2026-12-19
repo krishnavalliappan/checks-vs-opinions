@@ -6,6 +6,7 @@ import { repoRoot, type Config } from "./config.ts";
 import { toCsv } from "./csv.ts";
 import { ensureCommits } from "./prepare.ts";
 import { sanitize } from "./harness.ts";
+import { writeScrubbed } from "./scrub.ts";
 import { git, run, shellQuote } from "./sh.ts";
 import { fill } from "./prompt.ts";
 
@@ -175,8 +176,8 @@ export async function check(cfg: Config, bug: Bug, dryRun: boolean): Promise<boo
     runs,
     steps,
   };
-  writeFileSync(join(resDir, "check.json"), JSON.stringify(summary, null, 2) + "\n");
-  writeFileSync(join(resDir, "check.csv"), toCsv(runs.map((r) => ({ ...r, bug: bug.id })), ["bug", "phase", "sha", "attempt", "status", "exit_code", "started_at", "ended_at", "wall_s", "stdout", "stderr"]));
+  writeScrubbed(join(resDir, "check.json"), JSON.stringify(summary, null, 2) + "\n");
+  writeScrubbed(join(resDir, "check.csv"), toCsv(runs.map((r) => ({ ...r, bug: bug.id })), ["bug", "phase", "sha", "attempt", "status", "exit_code", "started_at", "ended_at", "wall_s", "stdout", "stderr"]));
   console.log(`\ncheck ${bug.id}: buggy failed ${summary.buggy_failed}, fixed passed ${summary.fixed_passed} -> ${summary.verdict}`);
   console.log(`saved ${relative(repoRoot, join(resDir, "check.json"))}`);
   return ok;

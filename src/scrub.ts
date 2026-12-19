@@ -1,3 +1,4 @@
+import { appendFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}\b/g;
@@ -43,4 +44,13 @@ export function scrubFindings(text: string): string[] {
   for (const m of text.matchAll(SECRET_KEY)) if (!/<redacted>|<token>/.test(m[2] ?? "")) hits.push(m[0]);
   for (const m of text.matchAll(LONG_RANDOM)) if (looksRandom(m[0])) hits.push(m[0]);
   return hits;
+}
+
+/** Writes a results file, scrubbed. Every file under results/ goes through this or scrub(). */
+export function writeScrubbed(file: string, text: string): void {
+  writeFileSync(file, scrub(text));
+}
+
+export function appendScrubbed(file: string, text: string): void {
+  appendFileSync(file, scrub(text));
 }

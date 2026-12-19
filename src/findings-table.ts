@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { writeScrubbed } from "./scrub.ts";
 import { join } from "node:path";
 import { resultsDirFor, type Bug } from "./bugs.ts";
 import { repoRoot, type Config } from "./config.ts";
@@ -56,6 +57,6 @@ export async function writeFindingsTable(cfg: Config, bug: Bug): Promise<number>
       });
     });
   }
-  writeFileSync(join(resultsDirFor(cfg, bug), "findings.csv"), toCsv(rows, FINDING_COLUMNS));
+  writeScrubbed(join(resultsDirFor(cfg, bug), "findings.csv"), toCsv(rows, FINDING_COLUMNS));
   return rows.length;
 }

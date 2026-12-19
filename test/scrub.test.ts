@@ -73,3 +73,17 @@ describe("privacy scrub", () => {
     expect(() => JSON.parse(JSON.parse(out).output)).not.toThrow();
   });
 });
+
+describe("results writers", () => {
+  it("scrub a CSV row and a prompt before they reach disk", async () => {
+    const { mkdtempSync, readFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { appendRow } = await import("../src/env.ts");
+    const { writeScrubbed } = await import("../src/scrub.ts");
+    const dir = mkdtempSync(join(tmpdir(), "cvo-write-"));
+    appendRow(join(dir, "runs.csv"), { run_id: "r1", dir: `${homedir()}/x`, note: "jane.doe@example.com" }, ["run_id", "dir", "note"]);
+    writeScrubbed(join(dir, "prompt.md"), `PR by jane.doe@example.com, key ${ACCESS}`);
+    for (const f of ["runs.csv", "prompt.md"]) expect(scrubFindings(readFileSync(join(dir, f), "utf8"))).toEqual([]);
+  });
+});
