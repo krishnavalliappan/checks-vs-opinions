@@ -10,7 +10,7 @@ const TOKENS: RegExp[] = [
   /\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}/g,
 ];
 const BEARER = /\b([Bb]earer\s+)[A-Za-z0-9._~+/=-]{8,}/g;
-const SECRET_KEY = /("[\w-]*(?:token|secret|password|passwd|api[_-]?key|authorization|cookie|signature|encrypted_content)[\w-]*"\s*:\s*")([^"]{6,})"/gi;
+const SECRET_KEY = /(\\*"[\w-]*(?:token|secret|password|passwd|api[_-]?key|authorization|cookie|signature|encrypted_content)[\w-]*\\*"\s*:\s*\\*")([^"\\]{6,})(?=\\*")/gi;
 const LONG_RANDOM = /[A-Za-z0-9_-]{32,}/g;
 
 function looksRandom(s: string): boolean {
@@ -25,7 +25,7 @@ function looksRandom(s: string): boolean {
 export function scrub(text: string): string {
   let out = text.replaceAll(homedir(), "~").replace(HOME_PATH, "~");
   out = out.replace(EMAIL, (m) => (m.endsWith("example.invalid") ? m : "<email>"));
-  out = out.replace(SECRET_KEY, (_m, k: string) => `${k}<redacted>"`);
+  out = out.replace(SECRET_KEY, (_m, k: string) => `${k}<redacted>`);
   out = out.replace(BEARER, (_m, p: string) => `${p}<token>`);
   for (const re of TOKENS) out = out.replace(re, "<token>");
   out = out.replace(LONG_RANDOM, (m) => (looksRandom(m) ? "<token>" : m));
@@ -39,6 +39,8 @@ export function scrubFindings(text: string): string[] {
   for (const m of text.matchAll(HOME_PATH)) hits.push(m[0]);
   if (text.includes(homedir())) hits.push(homedir());
   for (const re of TOKENS) for (const m of text.matchAll(re)) hits.push(m[0]);
+  for (const m of text.matchAll(BEARER)) hits.push(m[0]);
+  for (const m of text.matchAll(SECRET_KEY)) if (!/<redacted>|<token>/.test(m[2] ?? "")) hits.push(m[0]);
   for (const m of text.matchAll(LONG_RANDOM)) if (looksRandom(m[0])) hits.push(m[0]);
   return hits;
 }

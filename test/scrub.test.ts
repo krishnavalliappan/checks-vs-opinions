@@ -58,5 +58,18 @@ describe("privacy scrub", () => {
 
   it("finds what a scrub missed", () => {
     expect(scrubFindings("mail me at someone@example.com")).toHaveLength(1);
+    expect(scrubFindings(`Authorization: Bearer ${BEARER}`)).toHaveLength(1);
+    expect(scrubFindings(`{"signature":"${REFRESH}"}`)).toHaveLength(1);
+    expect(scrubFindings('{"signature":"<redacted>"} Bearer <token>')).toEqual([]);
+  });
+
+  it("removes a secret value inside JSON that is itself inside a JSON string", () => {
+    const inner = JSON.stringify({ output: JSON.stringify({ api_key: REFRESH, refresh_token: "a1b2c3d4" }) });
+    const out = scrub(inner);
+    expect(out).not.toContain(REFRESH);
+    expect(out).not.toContain("a1b2c3d4");
+    expect(scrubFindings(inner).length).toBeGreaterThan(0);
+    expect(scrubFindings(out)).toEqual([]);
+    expect(() => JSON.parse(JSON.parse(out).output)).not.toThrow();
   });
 });
