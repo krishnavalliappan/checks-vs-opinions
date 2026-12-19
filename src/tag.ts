@@ -285,7 +285,8 @@ export async function tag(cfg: Config, bug: Bug, opts: TagOptions): Promise<void
 export function writeScores(cfg: Config, bug: Bug): void {
   const base = resultsDirFor(cfg, bug);
   const tags = parseCsv(readFileSync(join(base, "tags.csv"), "utf8"));
-  const runs = reviewRuns(cfg, bug.id).filter((r) => tags.some((t) => t.run_id === r.run_id));
+  const taggedRuns = new Set(tags.map((t) => runOf(t.run_id ?? "")));
+  const runs = reviewRuns(cfg, bug.id).filter((r) => taggedRuns.has(Number(r.run)));
   const scores = runs.map((r) => {
     const mineRows = tags.filter((x) => x.run_id === r.run_id);
     const mine = mineRows.map((x) => x.final_tag ?? "");
@@ -307,7 +308,7 @@ export function writeScores(cfg: Config, bug: Bug): void {
       output_tokens: r.output_tokens,
       reasoning_tokens: r.reasoning_tokens,
       wall_s: r.wall_s,
-      owner_confirmed: mineRows.length > 0 && mineRows.every((x) => x.owner_confirmed === "yes") ? "yes" : "pending",
+      owner_confirmed: mineRows.length === 0 ? "n/a" : mineRows.every((x) => x.owner_confirmed === "yes") ? "yes" : "pending",
     };
   });
   writeScrubbed(join(base, "scores.csv"), toCsv(scores, Object.keys(scores[0] ?? {})));

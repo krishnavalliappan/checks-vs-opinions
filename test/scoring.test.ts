@@ -141,3 +141,24 @@ describe("a tagger run", () => {
     expect(taggerFailure({ ...run, interrupted: true }, ["F01"])).toBe("interrupted");
   });
 });
+
+describe("scores.csv", () => {
+  it("counts a tagged run's review with no numbered findings as a miss", async () => {
+    const { mkdtempSync, mkdirSync, readFileSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { parseCsv } = await import("../src/csv.ts");
+    const { writeScores } = await import("../src/tag.ts");
+    const resultsDir = mkdtempSync(join(tmpdir(), "cvo-scores-"));
+    const base = join(resultsDir, "pilot", "b");
+    mkdirSync(base, { recursive: true });
+    writeFileSync(join(resultsDir, "runs.csv"), "run_id,kind,bug,reviewer,prompt,run\nb__x__plain__r2,review,b,x,plain,2\nb__y__plain__r2,review,b,y,plain,2\nb__y__plain__r3,review,b,y,plain,3\n");
+    writeFileSync(join(base, "tags.csv"), "finding,run_id,item,final_tag,owner_confirmed\nR2-F01,b__x__plain__r2,1,caught,yes\n");
+    writeScores({ resultsDir } as never, { id: "b", set: "pilot" } as never);
+    const rows = parseCsv(readFileSync(join(base, "scores.csv"), "utf8"));
+    expect(rows.map((r) => [r.run_id, r.outcome, r.findings, r.owner_confirmed])).toEqual([
+      ["b__x__plain__r2", "caught", "1", "yes"],
+      ["b__y__plain__r2", "missed", "0", "n/a"],
+    ]);
+  });
+});

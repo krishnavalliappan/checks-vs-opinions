@@ -45,7 +45,7 @@ export function c1Rows(cfg: Config): C1Row[] {
     const n = scores.length;
     const k = scores.filter((s) => s.outcome === "caught").length;
     const [lo, hi] = wilson(k, n);
-    const allConfirmed = scores.every((s) => s.owner_confirmed === "yes");
+    const allConfirmed = scores.every((s) => s.owner_confirmed === "yes" || s.owner_confirmed === "n/a");
     rows.push({
       bug: bug.id,
       label,

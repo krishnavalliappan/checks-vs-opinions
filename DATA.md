@@ -148,7 +148,7 @@ One line per confirmed tag: `at`, `bug`, `finding`, `run_id`, `item`, `final_tag
 | outcome | `caught` if any finding is caught; else `partial` if any is partial; else `missed`; `undecided` while a dispute could change it |
 | findings, caught, partial, real, plausible, noise, disputed | Counts of final tags |
 | input_tokens, output_tokens, reasoning_tokens, wall_s | From runs.csv |
-| owner_confirmed | `yes` when every tag of the review is confirmed |
+| owner_confirmed | `yes` when every tag of the review is confirmed; `n/a` for a review with no numbered findings (scored `missed`, nothing to confirm) |
 
 ## check.json / check.csv
 `check.json` holds the test, both commits, the verdict, Node and pnpm versions, the commands, `runs` and `steps`.
