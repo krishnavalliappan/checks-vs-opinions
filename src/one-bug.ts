@@ -20,7 +20,26 @@ export interface OneBugRun {
   failing_test: string;
   expected: string;
   received: string;
+  exit_code: number;
   output: string;
+}
+
+const FAILING_TEST = "does not count n/a items against the score";
+
+/**
+ * What is wrong with a replay, if anything. Run 1 must fail on the n/a test with
+ * expected 100 and received 50; run 2 must exit 0 and pass every test that run 1 ran.
+ */
+export function replayProblems(runs: Pick<OneBugRun, "status" | "failing_test" | "expected" | "received" | "exit_code" | "passed" | "failed">[]): string[] {
+  const [a, b] = runs;
+  if (!a || !b) return ["expected two runs"];
+  const problems: string[] = [];
+  if (a.status !== "failed" || a.failing_test !== FAILING_TEST || a.expected !== "100" || a.received !== "50")
+    problems.push(`run 1 must fail "${FAILING_TEST}" with expected 100, got 50 (got: ${a.status} "${a.failing_test}" expected ${a.expected || "-"} got ${a.received || "-"})`);
+  const total = a.passed + a.failed;
+  if (b.exit_code !== 0 || b.status !== "passed" || b.failed !== 0 || b.passed !== total || total === 0)
+    problems.push(`run 2 must exit 0 and pass all ${total} tests (got exit ${b.exit_code}, ${b.passed} passed, ${b.failed} failed)`);
+  return problems;
 }
 
 interface VitestJson {
@@ -68,7 +87,7 @@ async function runAt(n: number, label: string, sha: string): Promise<OneBugRun> 
     const s = summarize(JSON.parse(readFileSync(jsonOut, "utf8")) as VitestJson);
     const subject = (await git(repoRoot, ["show", "-s", "--format=%s", sha])).trim();
     const output = sanitize(`$ pnpm exec vitest run ${TEST}   # at ${sha.slice(0, 7)} ${subject}\n${r.stdout}${r.stderr}`.replaceAll(wt, "."));
-    return { run: n, label, sha, subject, ...s, output };
+    return { run: n, label, sha, subject, ...s, exit_code: r.code, output };
   } finally {
     await run("git", ["worktree", "remove", "--force", wt], { cwd: repoRoot });
   }
@@ -158,7 +177,7 @@ export async function oneBug(dryRun: boolean): Promise<boolean> {
   writeFileSync(join(outDir, "summary.json"), JSON.stringify({ test: TEST, date: new Date().toISOString(), node: process.version, runs: rows }, null, 2) + "\n");
   const chartsDir = join(repoRoot, "charts");
   mkdirSync(chartsDir, { recursive: true });
-  const cols = ["run", "label", "sha", "subject", "status", "passed", "failed", "failing_test", "expected", "received"];
+  const cols = ["run", "label", "sha", "subject", "status", "exit_code", "passed", "failed", "failing_test", "expected", "received"];
   writeFileSync(join(chartsDir, "c4-one-bug-two-runs.csv"), toCsv(rows as unknown as Record<string, unknown>[], cols));
   const htmlFile = join(chartsDir, "c4-one-bug-two-runs.html");
   writeFileSync(htmlFile, c4Html(runs));
@@ -169,8 +188,7 @@ export async function oneBug(dryRun: boolean): Promise<boolean> {
     for (const [k, v] of Object.entries({ status: r.status, expected: r.expected, received: r.received, passed: String(r.passed), failed: String(r.failed), sha: r.sha.slice(0, 7) }))
       if (d[k] !== v) problems.push(`run ${r.run} ${k}: data ${v} vs chart ${d[k]}`);
   });
-  const ok = runs[0]?.status === "failed" && runs[1]?.status === "passed";
-  if (!ok) problems.push("expected run 1 to FAIL and run 2 to PASS");
+  problems.push(...replayProblems(runs));
   console.log(problems.length ? `one-bug check FAILED:\n  ${problems.join("\n  ")}` : `one-bug: FAIL then PASS, as expected; C4 matches ${relative(repoRoot, join(chartsDir, "c4-one-bug-two-runs.csv"))}`);
   return problems.length === 0;
 }

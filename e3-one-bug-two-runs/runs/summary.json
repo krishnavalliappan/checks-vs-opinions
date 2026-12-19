@@ -1,6 +1,6 @@
 {
   "test": "e3-one-bug-two-runs/audit-score.test.ts",
-  "date": "2026-12-19T20:31:36.712Z",
+  "date": "2026-12-19T20:34:32.528Z",
   "node": "v22.22.3",
   "runs": [
     {
@@ -13,7 +13,8 @@
       "failed": 1,
       "failing_test": "does not count n/a items against the score",
       "received": "50",
-      "expected": "100"
+      "expected": "100",
+      "exit_code": 1
     },
     {
       "run": 2,
@@ -25,7 +26,8 @@
       "failed": 0,
       "failing_test": "",
       "received": "",
-      "expected": ""
+      "expected": "",
+      "exit_code": 0
     }
   ]
 }
