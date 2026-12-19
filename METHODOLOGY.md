@@ -45,7 +45,7 @@ The reviewer must see the pull request as it was on the day it was opened, and n
 
 ## 3. Harness
 
-Reviewers run through the native command-line tools, headless, one at a time, on the account owner's own plans. No paid API credits are used. If a plan hits its limit, the run pauses.
+Reviewers run through the native command-line tools, headless, one at a time, on the account owner's own plans, on the owner's Mac (moved from the agents VPS on 2026-12-19). `review` and `tag` refuse to run until `doctor`'s canary has passed for the installed CLI version. No paid API credits are used. If a plan hits its limit, the run pauses.
 
 | Reviewer | Command | Limits |
 |---|---|---|
@@ -76,6 +76,8 @@ Each finding in a review gets exactly one tag. The examples use the pilot bug ("
 ## 6. Scoring
 
 Scoring is strict.
+
+- A **finding** is one numbered item in the review's final answer; the wrapper asks for exactly that. Text outside the numbered items (an intro, a closing "test gaps" note) is not a finding and is not scored.
 
 - A review **caught** the bug if at least one finding is tagged caught.
 - A review is **partial** if no finding is caught and at least one is partial.

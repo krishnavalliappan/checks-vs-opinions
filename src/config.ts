@@ -30,7 +30,6 @@ export interface Config {
   tiebreaker: { id: string; via: string; provider: string; model: string; thoughtLevel: string };
   shuffleSeed: number;
   harness: {
-    useHeavy: boolean;
     timeoutMinutes: number;
     codexDisabledFeatures: string[];
     claudeTools: string;

@@ -27,9 +27,11 @@ You need Node 22.12+, pnpm, git, and the two CLIs signed in to your own plans: [
 ```sh
 pnpm install
 pnpm cvo doctor                 # checks versions and logins, then the network canary must FAIL to reach the fix PR
-pnpm cvo review vite-21103      # 6 reviews: 3 reviewer setups x 2 prompts (add --dry-run to only print the commands)
+pnpm cvo review vite-21103 --run 2   # 6 new reviews: 3 reviewer setups x 2 prompts (--dry-run only prints the commands)
 pnpm cvo check vite-21103       # the maintainers' test: 3x on buggy code (must fail), 3x on fixed code (must pass)
 ```
+
+`results/runs.csv` already holds the pilot's run 1, so `review` skips those runs. Use `--run 2` (or `--force`) to make new ones. `review` refuses to start until `doctor`'s canary has passed for your CLI versions.
 
 Other steps:
 
