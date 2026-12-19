@@ -28,15 +28,16 @@ export function workspacePath(dataDir: string, id: string): string {
   return join(dataDir, "ws", id);
 }
 
-async function ensureCommits(mirror: string, sourceUrl: string, shas: string[]): Promise<void> {
+export async function ensureCommits(mirror: string, sourceUrl: string, shas: string[]): Promise<void> {
   if (!existsSync(mirror)) {
     mkdirSync(dirname(mirror), { recursive: true });
-    const r = await run("git", ["clone", "--quiet", "--bare", "--filter=blob:none", sourceUrl, mirror]);
-    if (r.code !== 0) throw new Error(`clone of ${sourceUrl} failed: ${r.stderr.trim()}`);
+    await git(dirname(mirror), ["init", "--quiet", "--bare", mirror]);
   }
   for (const sha of shas) {
     const has = await run("git", ["cat-file", "-e", sha + "^{commit}"], { cwd: mirror });
-    if (has.code !== 0) await git(mirror, ["fetch", "--quiet", "--filter=blob:none", "origin", sha]);
+    if (has.code === 0) continue;
+    const url = /^[a-z]+:\/\//.test(sourceUrl) ? sourceUrl : "file://" + sourceUrl;
+    await git(mirror, ["fetch", "--quiet", "--depth=2", url, sha]);
   }
 }
 
@@ -81,8 +82,39 @@ export async function prepareWorkspace(input: PrepareInput, dataDir: string): Pr
   return ws;
 }
 
-/** Refuses (throws LeakError) if the checkout holds anything from after the PR. */
-export async function assertNoLaterHistory(ws: string, input: Pick<PrepareInput, "laterShas" | "laterMarkers">): Promise<void> {
-  void ws;
-  void input;
+/**
+ * Refuses (throws LeakError) if the checkout holds anything from after the PR:
+ * a later commit object, any ref or remote besides the review branch, more than
+ * the two PR-day commits, a commit dated after the PR day, or a later marker
+ * (such as the fix's regression test name) anywhere in the files.
+ */
+export async function assertNoLaterHistory(
+  ws: string,
+  input: Pick<PrepareInput, "laterShas" | "laterMarkers"> & Partial<Pick<PrepareInput, "prDate">>,
+): Promise<void> {
+  const problems: string[] = [];
+  for (const sha of input.laterShas) {
+    const r = await run("git", ["cat-file", "-e", sha], { cwd: ws });
+    if (r.code === 0) problems.push(`later commit ${sha.slice(0, 12)} is in the object store`);
+  }
+  const refs = (await git(ws, ["for-each-ref", "--format=%(refname)"])).split("\n").filter(Boolean);
+  for (const ref of refs) if (ref !== "refs/heads/review") problems.push(`extra ref ${ref}`);
+  if (existsSync(join(ws, ".git", "FETCH_HEAD"))) problems.push("FETCH_HEAD exists (something was fetched)");
+  const remotes = (await git(ws, ["remote"])).trim();
+  if (remotes) problems.push(`remote configured: ${remotes.split("\n").join(", ")}`);
+  const commits = (await git(ws, ["rev-list", "--all"])).trim().split("\n").filter(Boolean);
+  if (commits.length !== 2) problems.push(`expected 2 commits, found ${commits.length}`);
+  if (input.prDate) {
+    const limit = Date.parse(input.prDate + "T23:59:59Z");
+    const dates = (await git(ws, ["log", "--all", "--format=%H %cI"])).trim().split("\n").filter(Boolean);
+    for (const line of dates) {
+      const [sha, date] = line.split(" ");
+      if (date && Date.parse(date) > limit) problems.push(`commit ${sha?.slice(0, 12)} is dated ${date}, after the PR day`);
+    }
+  }
+  for (const marker of input.laterMarkers) {
+    const r = await run("git", ["grep", "-l", "--untracked", "-F", "-e", marker], { cwd: ws });
+    if (r.code === 0) problems.push(`later marker "${marker}" found in: ${r.stdout.trim().split("\n").join(", ")}`);
+  }
+  if (problems.length) throw new LeakError(problems);
 }
