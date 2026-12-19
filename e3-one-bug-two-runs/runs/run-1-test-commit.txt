@@ -9,8 +9,8 @@ $ pnpm exec vitest run e3-one-bug-two-runs/audit-score.test.ts   # at 1984998 S2
 
  Test Files  1 failed (1)
       Tests  1 failed | 1 passed (2)
-   Start at  15:31:00
-   Duration  127ms (transform 56%, import 24%, tests 13%, worker 6%)
+   Start at  15:31:36
+   Duration  143ms (transform 62%, import 20%, tests 11%, worker 7%)
 
 JSON report written to ./.vitest.json
 

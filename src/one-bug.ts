@@ -80,7 +80,7 @@ export function c4Html(runs: OneBugRun[]): string {
   const panel = (r: OneBugRun) => {
     const ok = r.status === "passed";
     const lines = [
-      `<span class="p">$</span> pnpm test</span>`,
+      `<span class="p">$</span> vitest run audit-score.test.ts`,
       ok
         ? `<span class="ok">✓</span> does not count n/a items against the score`
         : `<span class="bad">×</span> ${esc(r.failing_test)}`,
