@@ -7,7 +7,7 @@
   "buggy_failed": "3/3",
   "fixed_passed": "3/3",
   "verdict": "PASS: fails on buggy code every time, passes on fixed code every time",
-  "date": "2026-12-19T20:02:56.040Z",
+  "date": "2026-12-19T21:11:50.161Z",
   "node": "v22.22.3",
   "pnpm": "10.23.0",
   "install": "pnpm install --frozen-lockfile",
@@ -19,48 +19,160 @@
       "sha": "5ef557a96c4a1f2b3a3aa25c12df3ee87b4a03f5",
       "attempt": 1,
       "status": "failed",
-      "wall_s": 1.6,
-      "failure": "AssertionError: A new readline interface should be created after server restart.\n    at ~/.cache/cvo/check/vite-21103/packages/vite/src/node/__tests__/shortcuts.spec.ts:103:14\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file://~/.cache/cvo/check/vite-21103/node_modules/.pnpm/@vitest+runner@4.0.14/node_modules/@vitest/runner/dist/index.js:919:20"
+      "exit_code": 1,
+      "started_at": "2026-12-19T21:11:38.744Z",
+      "ended_at": "2026-12-19T21:11:40.527Z",
+      "wall_s": 1.8,
+      "failure": "AssertionError: A new readline interface should be created after server restart.\n    at ./packages/vite/src/node/__tests__/shortcuts.spec.ts:103:14\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file://./node_modules/.pnpm/@vitest+runner@4.0.14/node_modules/@vitest/runner/dist/index.js:919:20",
+      "stdout": "check/raw/buggy-1.stdout.txt",
+      "stderr": "check/raw/buggy-1.stderr.txt"
     },
     {
       "phase": "buggy",
       "sha": "5ef557a96c4a1f2b3a3aa25c12df3ee87b4a03f5",
       "attempt": 2,
       "status": "failed",
+      "exit_code": 1,
+      "started_at": "2026-12-19T21:11:40.528Z",
+      "ended_at": "2026-12-19T21:11:42.139Z",
       "wall_s": 1.6,
-      "failure": "AssertionError: A new readline interface should be created after server restart.\n    at ~/.cache/cvo/check/vite-21103/packages/vite/src/node/__tests__/shortcuts.spec.ts:103:14\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file://~/.cache/cvo/check/vite-21103/node_modules/.pnpm/@vitest+runner@4.0.14/node_modules/@vitest/runner/dist/index.js:919:20"
+      "failure": "AssertionError: A new readline interface should be created after server restart.\n    at ./packages/vite/src/node/__tests__/shortcuts.spec.ts:103:14\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file://./node_modules/.pnpm/@vitest+runner@4.0.14/node_modules/@vitest/runner/dist/index.js:919:20",
+      "stdout": "check/raw/buggy-2.stdout.txt",
+      "stderr": "check/raw/buggy-2.stderr.txt"
     },
     {
       "phase": "buggy",
       "sha": "5ef557a96c4a1f2b3a3aa25c12df3ee87b4a03f5",
       "attempt": 3,
       "status": "failed",
-      "wall_s": 1.6,
-      "failure": "AssertionError: A new readline interface should be created after server restart.\n    at ~/.cache/cvo/check/vite-21103/packages/vite/src/node/__tests__/shortcuts.spec.ts:103:14\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file://~/.cache/cvo/check/vite-21103/node_modules/.pnpm/@vitest+runner@4.0.14/node_modules/@vitest/runner/dist/index.js:919:20"
+      "exit_code": 1,
+      "started_at": "2026-12-19T21:11:42.140Z",
+      "ended_at": "2026-12-19T21:11:43.836Z",
+      "wall_s": 1.7,
+      "failure": "AssertionError: A new readline interface should be created after server restart.\n    at ./packages/vite/src/node/__tests__/shortcuts.spec.ts:103:14\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file://./node_modules/.pnpm/@vitest+runner@4.0.14/node_modules/@vitest/runner/dist/index.js:919:20",
+      "stdout": "check/raw/buggy-3.stdout.txt",
+      "stderr": "check/raw/buggy-3.stderr.txt"
     },
     {
       "phase": "fixed",
       "sha": "3765f7baea36234bf3816eeed38776d27bfd3649",
       "attempt": 1,
       "status": "passed",
-      "wall_s": 1.7,
-      "failure": ""
+      "exit_code": 0,
+      "started_at": "2026-12-19T21:11:44.781Z",
+      "ended_at": "2026-12-19T21:11:46.426Z",
+      "wall_s": 1.6,
+      "failure": "",
+      "stdout": "check/raw/fixed-1.stdout.txt",
+      "stderr": "check/raw/fixed-1.stderr.txt"
     },
     {
       "phase": "fixed",
       "sha": "3765f7baea36234bf3816eeed38776d27bfd3649",
       "attempt": 2,
       "status": "passed",
-      "wall_s": 1.6,
-      "failure": ""
+      "exit_code": 0,
+      "started_at": "2026-12-19T21:11:46.426Z",
+      "ended_at": "2026-12-19T21:11:48.142Z",
+      "wall_s": 1.7,
+      "failure": "",
+      "stdout": "check/raw/fixed-2.stdout.txt",
+      "stderr": "check/raw/fixed-2.stderr.txt"
     },
     {
       "phase": "fixed",
       "sha": "3765f7baea36234bf3816eeed38776d27bfd3649",
       "attempt": 3,
       "status": "passed",
+      "exit_code": 0,
+      "started_at": "2026-12-19T21:11:48.143Z",
+      "ended_at": "2026-12-19T21:11:49.781Z",
       "wall_s": 1.6,
-      "failure": ""
+      "failure": "",
+      "stdout": "check/raw/fixed-3.stdout.txt",
+      "stderr": "check/raw/fixed-3.stderr.txt"
+    }
+  ],
+  "steps": [
+    {
+      "step": "buggy-build",
+      "command": "pnpm --filter ./packages/vite run build-bundle",
+      "exit_code": 0,
+      "started_at": "2026-12-19T21:11:37.540Z",
+      "ended_at": "2026-12-19T21:11:38.744Z",
+      "wall_s": 1.2,
+      "stdout": "check/raw/buggy-build.stdout.txt",
+      "stderr": "check/raw/buggy-build.stderr.txt"
+    },
+    {
+      "step": "buggy-1",
+      "command": "pnpm exec vitest run packages/vite/src/node/__tests__/shortcuts.spec.ts -t 'rebinds shortcuts after server restart' --maxWorkers=2 --reporter=json --outputFile=.-out/buggy-1.json",
+      "exit_code": 1,
+      "started_at": "2026-12-19T21:11:38.744Z",
+      "ended_at": "2026-12-19T21:11:40.527Z",
+      "wall_s": 1.8,
+      "stdout": "check/raw/buggy-1.stdout.txt",
+      "stderr": "check/raw/buggy-1.stderr.txt"
+    },
+    {
+      "step": "buggy-2",
+      "command": "pnpm exec vitest run packages/vite/src/node/__tests__/shortcuts.spec.ts -t 'rebinds shortcuts after server restart' --maxWorkers=2 --reporter=json --outputFile=.-out/buggy-2.json",
+      "exit_code": 1,
+      "started_at": "2026-12-19T21:11:40.528Z",
+      "ended_at": "2026-12-19T21:11:42.139Z",
+      "wall_s": 1.6,
+      "stdout": "check/raw/buggy-2.stdout.txt",
+      "stderr": "check/raw/buggy-2.stderr.txt"
+    },
+    {
+      "step": "buggy-3",
+      "command": "pnpm exec vitest run packages/vite/src/node/__tests__/shortcuts.spec.ts -t 'rebinds shortcuts after server restart' --maxWorkers=2 --reporter=json --outputFile=.-out/buggy-3.json",
+      "exit_code": 1,
+      "started_at": "2026-12-19T21:11:42.140Z",
+      "ended_at": "2026-12-19T21:11:43.836Z",
+      "wall_s": 1.7,
+      "stdout": "check/raw/buggy-3.stdout.txt",
+      "stderr": "check/raw/buggy-3.stderr.txt"
+    },
+    {
+      "step": "fixed-build",
+      "command": "pnpm --filter ./packages/vite run build-bundle",
+      "exit_code": 0,
+      "started_at": "2026-12-19T21:11:43.856Z",
+      "ended_at": "2026-12-19T21:11:44.781Z",
+      "wall_s": 0.9,
+      "stdout": "check/raw/fixed-build.stdout.txt",
+      "stderr": "check/raw/fixed-build.stderr.txt"
+    },
+    {
+      "step": "fixed-1",
+      "command": "pnpm exec vitest run packages/vite/src/node/__tests__/shortcuts.spec.ts -t 'rebinds shortcuts after server restart' --maxWorkers=2 --reporter=json --outputFile=.-out/fixed-1.json",
+      "exit_code": 0,
+      "started_at": "2026-12-19T21:11:44.781Z",
+      "ended_at": "2026-12-19T21:11:46.426Z",
+      "wall_s": 1.6,
+      "stdout": "check/raw/fixed-1.stdout.txt",
+      "stderr": "check/raw/fixed-1.stderr.txt"
+    },
+    {
+      "step": "fixed-2",
+      "command": "pnpm exec vitest run packages/vite/src/node/__tests__/shortcuts.spec.ts -t 'rebinds shortcuts after server restart' --maxWorkers=2 --reporter=json --outputFile=.-out/fixed-2.json",
+      "exit_code": 0,
+      "started_at": "2026-12-19T21:11:46.426Z",
+      "ended_at": "2026-12-19T21:11:48.142Z",
+      "wall_s": 1.7,
+      "stdout": "check/raw/fixed-2.stdout.txt",
+      "stderr": "check/raw/fixed-2.stderr.txt"
+    },
+    {
+      "step": "fixed-3",
+      "command": "pnpm exec vitest run packages/vite/src/node/__tests__/shortcuts.spec.ts -t 'rebinds shortcuts after server restart' --maxWorkers=2 --reporter=json --outputFile=.-out/fixed-3.json",
+      "exit_code": 0,
+      "started_at": "2026-12-19T21:11:48.143Z",
+      "ended_at": "2026-12-19T21:11:49.781Z",
+      "wall_s": 1.6,
+      "stdout": "check/raw/fixed-3.stdout.txt",
+      "stderr": "check/raw/fixed-3.stderr.txt"
     }
   ]
 }

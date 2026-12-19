@@ -1,0 +1,26 @@
+
+> vite@7.2.4 build-bundle ./packages/vite
+> rolldown --config rolldown.config.ts
+
+shimmed: postcss-import/index.js
+shimmed: postcss-load-config/src/req.js
+shimmed: postcss-import/lib/parse-styles.js
+[log] <DIR>/client/env.mjs  chunk │ size: 0.61 kB
+[log] <DIR>/client/client.mjs  chunk │ size: 33.86 kB
+[log] <DIR>/node/chunks/preview.js         chunk │ size:     0.11 kB
+[log] <DIR>/node/chunks/server.js          chunk │ size:     0.23 kB
+[log] <DIR>/node/chunks/config2.js         chunk │ size:     0.28 kB
+[log] <DIR>/node/chunks/build.js           chunk │ size:     0.61 kB
+[log] <DIR>/node/chunks/optimizer.js       chunk │ size:     0.70 kB
+[log] <DIR>/node/chunks/chunk.js           chunk │ size:     1.92 kB
+[log] <DIR>/node/index.js                  chunk │ size:     3.63 kB
+[log] <DIR>/node/chunks/lib.js             chunk │ size:    11.73 kB
+[log] <DIR>/node/chunks/logger.js          chunk │ size:    11.74 kB
+[log] <DIR>/node/chunks/postcss-import.js  chunk │ size:    18.46 kB
+[log] <DIR>/node/cli.js                    chunk │ size:    26.76 kB
+[log] <DIR>/node/chunks/build2.js          chunk │ size:   208.23 kB
+[log] <DIR>/node/chunks/dist.js            chunk │ size:   241.00 kB
+[log] <DIR>/node/chunks/config.js          chunk │ size: 1,332.26 kB
+[log] <DIR>/node/module-runner.js  chunk │ size: 50.38 kB
+[log]
+[success] rolldown v1.0.0-beta.52 Finished in 436.97 ms
