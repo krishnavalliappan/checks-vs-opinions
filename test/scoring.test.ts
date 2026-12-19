@@ -129,3 +129,15 @@ describe("review runs of a bug", () => {
   });
 });
 
+
+describe("a tagger run", () => {
+  it("fails, and is kept out of the scored files, when its answer is not valid tags", async () => {
+    const { taggerFailure } = await import("../src/tag.ts");
+    const ok = '{"tags":[{"id":"F01","tag":"caught","evidence":"x","reason":"y"}]}';
+    const run = { exitCode: 0, webRequests: 0, timedOut: false, answer: ok };
+    expect(taggerFailure(run, ["F01"])).toBeUndefined();
+    expect(taggerFailure({ ...run, answer: "I could not decide." }, ["F01"])).toMatch(/^invalid answer: no JSON/);
+    expect(taggerFailure(run, ["F01", "F02"])).toMatch(/^invalid answer: not tagged: F02/);
+    expect(taggerFailure({ ...run, interrupted: true }, ["F01"])).toBe("interrupted");
+  });
+});

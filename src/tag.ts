@@ -130,13 +130,25 @@ export function runOf(runId: string): number {
   return Number(/__r(\d+)$/.exec(runId)?.[1] ?? 0);
 }
 
+/** Why a tagger run must not be used: any review failure, or an answer that is not one valid tag per finding. */
+export function taggerFailure(r: { exitCode: number; webRequests: number; timedOut: boolean; interrupted?: boolean; answer: string }, ids: string[]): string | undefined {
+  const failure = r.interrupted ? "interrupted" : runFailure(r.exitCode, r.webRequests, r.timedOut, r.answer);
+  if (failure) return failure;
+  try {
+    parseTagAnswer(r.answer, ids);
+  } catch (e) {
+    return `invalid answer: ${(e as Error).message}`;
+  }
+  return undefined;
+}
+
 async function runTagger(cfg: Config, spec: AgentSpec, ws: string, prompt: string, dir: string, ids: string[], bug: Bug, run: number): Promise<TagAnswer[]> {
   const answerFile = join(dir, "answer.md");
   if (!existsSync(answerFile)) {
     console.log(`tagger ${spec.id} ...`);
     const r = await runAgent(cfg, spec, ws, prompt);
     const ident = { run_id: `${bug.id}__tag__${spec.id}__r${run}`, kind: "tagger" as const, bug: bug.id, set: bug.set, reviewer: spec.id, prompt: "tagger", run };
-    const failure = r.interrupted ? "interrupted" : runFailure(r.exitCode, r.webRequests, r.timedOut, r.answer);
+    const failure = taggerFailure(r, ids);
     if (failure) {
       await recordFailed(cfg, dir, ident, r, prompt, ws, failure);
       throw new Error(`tagger ${spec.id} ${failure}; logs kept in ${relative(repoRoot, dir)}/raw/failed/`);
