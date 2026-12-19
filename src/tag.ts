@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { resultsDirFor, type Bug } from "./bugs.ts";
 import { readRepoFile, repoRoot, type AgentSpec, type Config } from "./config.ts";
-import { toCsv } from "./csv.ts";
+import { parseCsv, toCsv } from "./csv.ts";
 import { parseFindings } from "./findings.ts";
 import { commandFor, runAgent, sanitize } from "./harness.ts";
 import { fill } from "./prompt.ts";
@@ -95,6 +95,15 @@ function tagPrompt(cfg: Config, bug: Bug, findings: BlindFinding[]): string {
     KNOWN_BUG: bug.knownBug,
     FINDINGS: JSON.stringify(findings, null, 2),
   });
+}
+
+/**
+ * The owner's confirmations from an earlier tags.csv, keyed by review, item and final tag,
+ * so re-running the taggers never drops a confirmation (and a changed tag needs a new one).
+ */
+export function previousConfirmations(file: string): Map<string, string> {
+  if (!existsSync(file)) return new Map();
+  return new Map(parseCsv(readFileSync(file, "utf8")).map((r) => [`${r.run_id}#${r.item}#${r.final_tag}`, r.owner_confirmed ?? "pending"]));
 }
 
 export function outcome(tags: string[]): "caught" | "partial" | "missed" {
@@ -194,6 +203,7 @@ export async function tag(cfg: Config, bug: Bug, opts: { dryRun: boolean; tiebre
     }
   }
 
+  const confirmed = previousConfirmations(join(base, "tags.csv"));
   const rows = findings.map((f, i) => {
     const k = key[i] as KeyRow;
     const ta = tagsA[i] as TagAnswer;
@@ -218,7 +228,7 @@ export async function tag(cfg: Config, bug: Bug, opts: { dryRun: boolean; tiebre
       tiebreak_evidence_ok: tn ? evidenceFound(tn.evidence, f.text) : "",
       final_tag: final,
       decided_by: ta.tag === tb.tag ? "both taggers" : tn ? cfg.tiebreaker.id : "nobody yet",
-      owner_confirmed: "pending",
+      owner_confirmed: confirmed.get(`${k.run_id}#${k.item}#${final}`) ?? "pending",
     };
   });
   const cols = Object.keys(rows[0] ?? {});
@@ -243,7 +253,7 @@ export async function tag(cfg: Config, bug: Bug, opts: { dryRun: boolean; tiebre
       output_tokens: r.output_tokens,
       reasoning_tokens: r.reasoning_tokens,
       wall_s: r.wall_s,
-      owner_confirmed: "pending",
+      owner_confirmed: mine.length > 0 && rows.filter((x) => x.run_id === r.run_id).every((x) => x.owner_confirmed === "yes") ? "yes" : "pending",
     };
   });
   writeFileSync(join(base, "scores.csv"), toCsv(scores, Object.keys(scores[0] ?? {})));
