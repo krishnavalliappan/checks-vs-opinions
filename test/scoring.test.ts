@@ -115,3 +115,17 @@ describe("owner confirmations", () => {
     expect(m.get("r1#2#noise")?.status).toBe("pending");
   });
 });
+
+describe("review runs of a bug", () => {
+  it("include run 1's rows, written before runs.csv had a kind column, and leave out taggers and other bugs", async () => {
+    const { mkdtempSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { reviewRuns } = await import("../src/review.ts");
+    const dir = mkdtempSync(join(tmpdir(), "cvo-runs-"));
+    writeFileSync(join(dir, "runs.csv"), "run_id,kind,bug,run\nb__a__plain__r1,,b,1\nb__a__plain__r2,review,b,2\nb__tag__x__r2,tagger,b,2\nc__a__plain__r1,review,c,1\n");
+    const ids = reviewRuns({ resultsDir: dir } as never, "b").map((r) => r.run_id);
+    expect(ids).toEqual(["b__a__plain__r1", "b__a__plain__r2"]);
+  });
+});
+

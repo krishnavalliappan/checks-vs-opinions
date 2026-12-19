@@ -6,7 +6,7 @@ import { parseCsv, toCsv } from "./csv.ts";
 import { parseFindings } from "./findings.ts";
 import { commandFor, runAgent, sanitize } from "./harness.ts";
 import { fill } from "./prompt.ts";
-import { loadRuns, runFailure } from "./review.ts";
+import { reviewRuns, runFailure } from "./review.ts";
 import { recordFailed, recordRun } from "./runlog.ts";
 import { shellQuote } from "./sh.ts";
 import { readyWorkspace } from "./workspace.ts";
@@ -159,8 +159,8 @@ export async function tag(cfg: Config, bug: Bug, opts: TagOptions): Promise<void
   const base = resultsDirFor(cfg, bug);
   const tagDir = join(base, "tagging", `r${opts.run}`);
   const runs = new Map(
-    loadRuns(cfg)
-      .filter((r) => r.bug === bug.id && (r.kind ?? "review") === "review" && Number(r.run) === opts.run)
+    reviewRuns(cfg, bug.id)
+      .filter((r) => Number(r.run) === opts.run)
       .map((r) => [r.run_id ?? "", r]),
   );
   if (!runs.size) throw new Error(`no run ${opts.run} reviews for ${bug.id} in results/runs.csv`);
@@ -272,7 +272,7 @@ export async function tag(cfg: Config, bug: Bug, opts: TagOptions): Promise<void
 export function writeScores(cfg: Config, bug: Bug): void {
   const base = resultsDirFor(cfg, bug);
   const tags = parseCsv(readFileSync(join(base, "tags.csv"), "utf8"));
-  const runs = loadRuns(cfg).filter((r) => r.bug === bug.id && (r.kind ?? "review") === "review" && tags.some((t) => t.run_id === r.run_id));
+  const runs = reviewRuns(cfg, bug.id).filter((r) => tags.some((t) => t.run_id === r.run_id));
   const scores = runs.map((r) => {
     const mineRows = tags.filter((x) => x.run_id === r.run_id);
     const mine = mineRows.map((x) => x.final_tag ?? "");

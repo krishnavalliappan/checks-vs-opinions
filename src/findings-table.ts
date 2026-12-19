@@ -2,11 +2,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { resultsDirFor, type Bug } from "./bugs.ts";
 import { repoRoot, type Config } from "./config.ts";
-import { parseCsv, toCsv } from "./csv.ts";
-import { existsSync } from "node:fs";
+import { toCsv } from "./csv.ts";
 import { changedLines, diffPosition, locations, segments, severity } from "./findings.ts";
 import { git } from "./sh.ts";
 import { readyWorkspace } from "./workspace.ts";
+import { reviewRuns } from "./review.ts";
 
 export const FINDING_COLUMNS = [
   "run_id",
@@ -28,8 +28,7 @@ export const FINDING_COLUMNS = [
 
 /** Writes results/<set>/<bug>/findings.csv: one row per part of every review answer (numbered findings and unnumbered notes). */
 export async function writeFindingsTable(cfg: Config, bug: Bug): Promise<number> {
-  const runsFile = join(cfg.resultsDir, "runs.csv");
-  const runs = existsSync(runsFile) ? parseCsv(readFileSync(runsFile, "utf8")).filter((r) => r.bug === bug.id && (r.kind ?? "review") === "review") : [];
+  const runs = reviewRuns(cfg, bug.id);
   const ws = await readyWorkspace(cfg, bug);
   const changed = changedLines(await git(ws, ["diff", "-U0", "HEAD~1", "HEAD"]));
   const rows: Record<string, unknown>[] = [];

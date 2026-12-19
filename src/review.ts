@@ -25,6 +25,11 @@ export function runsCsvPath(cfg: Config): string {
   return join(cfg.resultsDir, "runs.csv");
 }
 
+/** Review rows of one bug in runs.csv. Run 1's rows predate the kind column and have it blank. */
+export function reviewRuns(cfg: Config, bugId: string): Record<string, string>[] {
+  return loadRuns(cfg).filter((r) => r.bug === bugId && (r.kind || "review") === "review");
+}
+
 export function loadRuns(cfg: Config): Record<string, string>[] {
   const f = runsCsvPath(cfg);
   return existsSync(f) ? parseCsv(readFileSync(f, "utf8")) : [];
