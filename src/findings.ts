@@ -55,6 +55,8 @@ export interface Location {
 
 const LOC = /`?((?:[\w.@-]+\/)*[\w.@-]+\.(?:[cm]?[jt]sx?|json|vue|svelte|css|scss|html|md|ya?ml|rs|py|go))`?(?:`?\s*(?:\(|,)?\s*(?:line|lines|L)?\s*|:)?(\d+)?(?:\s*[-–]\s*(\d+))?/g;
 
+const MORE_RANGES = /^(?:\s*,\s*\d+(?:\s*[-–]\s*\d+)?)+/;
+
 /** File and line references in a finding, such as "packages/vite/src/node/shortcuts.ts:103-111" or "`index.ts` line 12". */
 export function locations(text: string): Location[] {
   const out: Location[] = [];
@@ -62,6 +64,9 @@ export function locations(text: string): Location[] {
     const file = m[1] ?? "";
     if (/^\d+(\.\d+)+$/.test(file) || file.startsWith(".")) continue;
     out.push({ file, lineStart: m[2] ? Number(m[2]) : null, lineEnd: m[3] ? Number(m[3]) : m[2] ? Number(m[2]) : null });
+    if (!m[2]) continue;
+    const rest = MORE_RANGES.exec(text.slice((m.index ?? 0) + m[0].length))?.[0] ?? "";
+    for (const r of rest.matchAll(/(\d+)(?:\s*[-–]\s*(\d+))?/g)) out.push({ file, lineStart: Number(r[1]), lineEnd: Number(r[2] ?? r[1]) });
   }
   return out;
 }

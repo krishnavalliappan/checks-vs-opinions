@@ -157,3 +157,15 @@ describe("an interrupted run", () => {
     expect(process.listenerCount("SIGINT")).toBe(before);
   });
 });
+
+describe("a finding that cites several line ranges", () => {
+  it("keeps every range, so a later range in the diff counts as changed lines", () => {
+    const text = "Rebinding races — `src/a.ts:70–73, 108–111`. Each binding makes a new flag.";
+    expect(locations(text)).toEqual([
+      { file: "src/a.ts", lineStart: 70, lineEnd: 73 },
+      { file: "src/a.ts", lineStart: 108, lineEnd: 111 },
+    ]);
+    const changed = changedLines("+++ b/src/a.ts\n@@ -100,0 +105,8 @@\n");
+    expect(diffPosition(locations(text), changed)).toBe("changed-lines");
+  });
+});
