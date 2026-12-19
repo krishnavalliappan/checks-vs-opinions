@@ -33,6 +33,7 @@ export interface AgentRun {
   wallMs: number;
   exitCode: number;
   timedOut: boolean;
+  interrupted?: boolean;
   answer: string;
   /** The CLI's stdout exactly as received (JSONL events). */
   stream: string;
@@ -384,6 +385,7 @@ async function runCodex(cfg: Config, spec: AgentSpec, ws: string, prompt: string
       env: { ...process.env, CODEX_HOME: home },
       timeoutMs: cfg.harness.timeoutMinutes * 60_000,
       lineTimes,
+      interruptible: true,
     });
   } finally {
     cleanup();
@@ -400,6 +402,7 @@ async function runCodex(cfg: Config, spec: AgentSpec, ws: string, prompt: string
     wallMs: r.ms,
     exitCode: r.code,
     timedOut: !!r.timedOut,
+    interrupted: !!r.interrupted,
     answer: p.answer,
     stream: r.stdout,
     stderr: r.stderr,
@@ -421,7 +424,7 @@ async function runClaude(cfg: Config, spec: AgentSpec, ws: string, prompt: strin
   delete env.ANTHROPIC_API_KEY;
   const startedAt = new Date().toISOString();
   const lineTimes: number[] = [];
-  const r = await run("claude", args, { cwd: ws, input: prompt, env, timeoutMs: cfg.harness.timeoutMinutes * 60_000, lineTimes });
+  const r = await run("claude", args, { cwd: ws, input: prompt, env, timeoutMs: cfg.harness.timeoutMinutes * 60_000, lineTimes, interruptible: true });
   const p = parseClaudeStream(r.stdout, lineTimes, realpathSync(ws));
   return {
     cli: "claude",
@@ -434,6 +437,7 @@ async function runClaude(cfg: Config, spec: AgentSpec, ws: string, prompt: strin
     wallMs: r.ms,
     exitCode: p.isError ? r.code || 1 : r.code,
     timedOut: !!r.timedOut,
+    interrupted: !!r.interrupted,
     answer: p.answer,
     stream: r.stdout,
     stderr: r.stderr,

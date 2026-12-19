@@ -142,3 +142,18 @@ describe("capturing a CLI's output", () => {
     expect(r.stderr).toBe("—");
   });
 });
+
+describe("an interrupted run", () => {
+  it("stops the CLI on Ctrl-C, returns what it captured and says it was interrupted", async () => {
+    const { run } = await import("../src/sh.ts");
+    const before = process.listenerCount("SIGINT");
+    const pending = run(process.execPath, ["-e", "console.log('partial'); setTimeout(() => {}, 10000)"], { interruptible: true });
+    await new Promise((r) => setTimeout(r, 300));
+    process.emit("SIGINT", "SIGINT");
+    const r = await pending;
+    expect(r.interrupted).toBe(true);
+    expect(r.stdout).toBe("partial\n");
+    expect(r.ms).toBeLessThan(5000);
+    expect(process.listenerCount("SIGINT")).toBe(before);
+  });
+});

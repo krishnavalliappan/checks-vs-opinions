@@ -66,7 +66,7 @@ Run 1 of the pilot predates full logging. It has `transcript.jsonl` instead of `
 | reviewer | Reviewer id from experiment.config.json, e.g. `astra-6.3-high` |
 | prompt | `plain` or `filter` |
 | run | Run number |
-| status | `ok`. failed-runs.csv has `failed` plus a `failure` reason |
+| status | `ok`. failed-runs.csv has `failed` plus a `failure` reason: `interrupted` (Ctrl-C or SIGTERM; the partial stream is kept), `timed out`, `failed (exit n)`, `empty answer`, web requests, or an invalid tagger answer |
 | cli, cli_version | `codex` or `claude`, and its `--version` |
 | harness_version | This repo's package version + commit; `-dirty` if the runner had uncommitted changes |
 | model_requested, model_reported | Model asked for; model the CLI says it ran (Codex does not report it, so it repeats the request) |

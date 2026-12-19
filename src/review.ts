@@ -73,7 +73,7 @@ export async function review(cfg: Config, bug: Bug, opts: ReviewOptions): Promis
       console.log(`run  ${id} ...`);
       const r = await runAgent(cfg, spec, ws, prompt);
       const ident = { run_id: id, kind: "review" as const, bug: bug.id, set: bug.set, reviewer: spec.id, prompt: variant, run: opts.run };
-      const failure = runFailure(r.exitCode, r.webRequests, r.timedOut, r.answer);
+      const failure = r.interrupted ? "interrupted" : runFailure(r.exitCode, r.webRequests, r.timedOut, r.answer);
       if (failure) {
         await recordFailed(cfg, dir, ident, r, prompt, ws, failure);
         throw new Error(`${id} ${failure}; logs kept in ${relative(repoRoot, dir)}/raw/failed/, not scored, and a rerun will retry it`);

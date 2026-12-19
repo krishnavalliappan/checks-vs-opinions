@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 export interface RunResult {
   code: number;
   timedOut?: boolean;
+  interrupted?: boolean;
   stdout: string;
   stderr: string;
   ms: number;
@@ -16,6 +17,8 @@ export interface RunOptions {
   echo?: boolean;
   /** Filled with the time (ms after start) each stdout line arrived, for per-step timing. */
   lineTimes?: number[];
+  /** On Ctrl-C or SIGTERM, stop the child and return what it wrote so far instead of dying with it. */
+  interruptible?: boolean;
 }
 
 export function run(cmd: string, args: string[], opts: RunOptions = {}): Promise<RunResult> {
@@ -29,6 +32,12 @@ export function run(cmd: string, args: string[], opts: RunOptions = {}): Promise
     let stdout = "";
     let stderr = "";
     let timedOut = false;
+    let interrupted = false;
+    const onSignal = () => {
+      interrupted = true;
+      child.kill("SIGINT");
+    };
+    if (opts.interruptible) for (const s of ["SIGINT", "SIGTERM"] as const) process.on(s, onSignal);
     const timer = opts.timeoutMs
       ? setTimeout(() => {
           timedOut = true;
@@ -52,7 +61,8 @@ export function run(cmd: string, args: string[], opts: RunOptions = {}): Promise
     child.on("error", reject);
     child.on("close", (code) => {
       if (timer) clearTimeout(timer);
-      resolvePromise({ code: code ?? 1, timedOut, stdout, stderr, ms: Date.now() - start });
+      for (const s of ["SIGINT", "SIGTERM"] as const) process.off(s, onSignal);
+      resolvePromise({ code: code ?? 1, timedOut, interrupted, stdout, stderr, ms: Date.now() - start });
     });
     child.stdin.end(opts.input ?? "");
   });

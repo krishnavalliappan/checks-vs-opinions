@@ -136,7 +136,7 @@ async function runTagger(cfg: Config, spec: AgentSpec, ws: string, prompt: strin
     console.log(`tagger ${spec.id} ...`);
     const r = await runAgent(cfg, spec, ws, prompt);
     const ident = { run_id: `${bug.id}__tag__${spec.id}__r${run}`, kind: "tagger" as const, bug: bug.id, set: bug.set, reviewer: spec.id, prompt: "tagger", run };
-    const failure = runFailure(r.exitCode, r.webRequests, r.timedOut, r.answer);
+    const failure = r.interrupted ? "interrupted" : runFailure(r.exitCode, r.webRequests, r.timedOut, r.answer);
     if (failure) {
       await recordFailed(cfg, dir, ident, r, prompt, ws, failure);
       throw new Error(`tagger ${spec.id} ${failure}; logs kept in ${relative(repoRoot, dir)}/raw/failed/`);
