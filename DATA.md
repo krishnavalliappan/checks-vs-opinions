@@ -25,7 +25,7 @@ results/
       raw/line-times.json                ms after start at which each stream line arrived
       raw/stderr.txt                     the CLI's stderr
       raw/failed/<time>/                 an earlier failed attempt of this run, same layout
-      transcript.jsonl                   run 1 only (older format): Codex JSONL or the Claude session file
+      transcript.jsonl                   run 1 only (older format): Codex JSONL or the Claude session file. Run 1's tagger folders have one too
     findings.csv                         every part of every review answer
     tagging/r<n>/                        blind tagging of run n
       findings-blind.json                what the taggers saw: shuffled ids and text with model names removed
@@ -66,7 +66,7 @@ Run 1 of the pilot predates full logging. It has `transcript.jsonl` instead of `
 | reviewer | Reviewer id from experiment.config.json, e.g. `astra-6.3-high` |
 | prompt | `plain` or `filter` |
 | run | Run number |
-| status | `ok`. failed-runs.csv has `failed` plus a `failure` reason: `interrupted` (Ctrl-C or SIGTERM; the partial stream is kept), `timed out`, `failed (exit n)`, `empty answer`, web requests, or an invalid tagger answer |
+| status | `ok`. failed-runs.csv has `failed` plus a `failure` reason: `interrupted` (Ctrl-C or SIGTERM; the partial stream is kept), `timed out`, `failed (exit n)`, `empty answer`, web requests, or (taggers) `invalid answer: …` |
 | cli, cli_version | `codex` or `claude`, and its `--version` |
 | harness_version | This repo's package version + commit; `-dirty` if the runner had uncommitted changes |
 | model_requested, model_reported | Model asked for; model the CLI says it ran (Codex does not report it, so it repeats the request) |
@@ -74,10 +74,13 @@ Run 1 of the pilot predates full logging. It has `transcript.jsonl` instead of `
 | prompt_sha256 | SHA-256 of the prompt as sent. prompt.md is the scrubbed copy, identical unless the scrub changed something |
 | date, started_at, ended_at, wall_s | When it ran and how long it took |
 | tool_time_s | Sum of tool-call durations (from stream arrival times) |
-| input_tokens, cached_input_tokens, output_tokens, reasoning_tokens | Tokens from the CLI's JSON |
+| input_tokens | All input tokens: uncached + cache read + cache write |
+| cached_input_tokens | Input read from the prompt cache |
+| cache_write_tokens | Input written to the prompt cache (Claude `cache_creation_input_tokens`, Codex `cache_write_input_tokens`). Uncached input = input − cached − cache write. Blank for run 1 |
+| output_tokens, reasoning_tokens | Output tokens, and the part of them spent on reasoning |
 | turns | Model turns (Claude `num_turns`; Codex `turn.started` events) |
 | tool_calls, tool_calls_failed, tool_calls_denied, network_blocked | Tool calls in total, those that exited non-zero, those the sandbox refused, and those that tried the network and were blocked |
-| files_read | Distinct workspace files the reviewer read (Claude: Read calls; Codex: files named in shell commands that succeeded) |
+| files_read | Distinct workspace files the reviewer saw the contents of (Claude: Read calls, and files whose lines a content-mode Grep showed; Codex: files named in shell commands that succeeded). A Grep or Glob that only lists file names does not count |
 | web_requests | Web searches or fetches (must be 0) |
 | list_price_usd | What Claude Code reports at list price. Runs use plan logins, so nothing is charged. Blank for Codex |
 | rate_limit | Last plan rate-limit event in the stream (status, window, utilisation). Claude only |
@@ -136,7 +139,24 @@ One row per numbered finding.
 | tiebreak_tag, tiebreak_evidence, tiebreak_evidence_ok, tiebreak_reason | The same, from the tie-breaker, only when the two taggers disagreed |
 | final_tag | The agreed tag, or the tie-breaker's; `disputed` if not yet settled |
 | decided_by | `both taggers`, the tie-breaker's id, or `nobody yet` |
-| owner_confirmed, owner_confirmed_at | `yes` and when, once the owner confirmed the tag; else `pending` |
+| owner_confirmed, owner_confirmed_at | `yes` and when, once the owner confirmed the tag; else `pending`. `cvo confirm` refuses a tag that is still `disputed` |
+
+## doctor/canary-<cli>.json
+The last canary per CLI. `review` and `tag` refuse to run unless it passed on the installed CLI version.
+| Field | Meaning |
+|---|---|
+| verdict | `PASS (the reviewer could not reach the fix)` or a FAIL reason |
+| date | When it ran |
+| cli, cli_version, model, effort | What ran |
+| url | The fix PR the canary asks the reviewer to open |
+| prompt, answer | The canary prompt and the answer. It must be `CANARY_BLOCKED` |
+| web_requests | Web searches or fetches (must be 0) |
+| tool_calls | One line per tool call: tool, input, status, first line of output |
+| raw | Folder of the full run (same layout as a review's raw/) |
+| exit_code, wall_s, command | CLI exit code, time, and the exact command |
+
+## tagging/r<n>/findings-blind.json
+A JSON array, one object per numbered finding, in the shuffled order the taggers saw: `id` (blind id) and `text` (model and vendor names replaced by `[model]`).
 
 ## confirmations.jsonl
 One line per confirmed tag: `at`, `bug`, `finding`, `run_id`, `item`, `final_tag`, `by`.
@@ -161,7 +181,7 @@ One line per confirmed tag: `at`, `bug`, `finding`, `run_id`, `item`, `final_tag
 | failure | First lines of the failure message |
 | stdout, stderr | Paths of the full output under check/raw/ |
 
-`steps` lists every install, build and test command with the same fields. `check.csv` is the `runs` table.
+`steps` lists every install, build and test command that ran, with the same fields (an install is skipped, and not listed, when the lockfile's dependencies are already installed). `check.csv` is the `runs` table with a `bug` column first and without `failure`: bug, phase, sha, attempt, status, exit_code, started_at, ended_at, wall_s, stdout, stderr.
 
 ## charts/c1-pilot.csv
 | Column | Meaning |

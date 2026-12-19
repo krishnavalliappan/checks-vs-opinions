@@ -13,6 +13,7 @@ Every change to a rule, a setting or the data goes here, newest first.
 - Tagging moved to tagging/r<n>/ per run. tags.csv gains each tagger's reason and the confirmation time; confirmations go to confirmations.jsonl. Neon's whole T3 thread is saved.
 - The check saves the full stdout and stderr of every install, build and test step under check/raw/.
 - Pilot run 2: the 6 reviews re-run with full logging, then tagged by Fable, Astra and Neon. Run 2's 25 tags wait for the owner. Run 1 (confirmed) is unchanged.
+- Fixes from the S2.5 review: every results file is scrubbed on write (prompts, tagging files and the tie-break answer were not); the scrub also catches secrets inside escaped JSON; CLI output is decoded as a UTF-8 stream; Ctrl-C keeps the partial run in raw/failed/; an invalid tagger answer is a failed run, not saved; a review with no numbered findings is scored `missed` instead of dropped; `confirm` refuses disputed tags; findings keep every cited line range; Claude Grep results in content mode count as files read; cache-write tokens get their own column. Run 2's Claude file lists and every fully logged run's cache-write tokens were re-derived from the saved raw logs.
 
 ## 2026-12-19
 - The owner confirmed all 21 pilot tags (20:28Z). tags.csv and scores.csv now say `owner_confirmed=yes`, and C1 is no longer a draft. Re-running `tag` keeps a confirmation only while the final tag stays the same.
