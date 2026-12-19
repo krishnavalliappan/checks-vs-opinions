@@ -84,7 +84,7 @@ export async function prepareWorkspace(input: PrepareInput, dataDir: string): Pr
 
 /**
  * Refuses (throws LeakError) if the checkout holds anything from after the PR:
- * a later commit object, any ref or remote besides the review branch, more than
+ * a later commit object (reachable or not), any ref or remote besides the review branch, more than
  * the two PR-day commits, a commit dated after the PR day, or a later marker
  * (such as the fix's regression test name) anywhere in the files.
  */
@@ -102,11 +102,12 @@ export async function assertNoLaterHistory(
   if (existsSync(join(ws, ".git", "FETCH_HEAD"))) problems.push("FETCH_HEAD exists (something was fetched)");
   const remotes = (await git(ws, ["remote"])).trim();
   if (remotes) problems.push(`remote configured: ${remotes.split("\n").join(", ")}`);
-  const commits = (await git(ws, ["rev-list", "--all"])).trim().split("\n").filter(Boolean);
-  if (commits.length !== 2) problems.push(`expected 2 commits, found ${commits.length}`);
+  const objects = await git(ws, ["cat-file", "--batch-all-objects", "--batch-check=%(objecttype) %(objectname)"]);
+  const commits = objects.split("\n").filter((l) => l.startsWith("commit ")).map((l) => l.slice(7));
+  if (commits.length !== 2) problems.push(`expected 2 commit objects, found ${commits.length} (reachable or not)`);
   if (input.prDate) {
     const limit = Date.parse(input.prDate + "T23:59:59Z");
-    const dates = (await git(ws, ["log", "--all", "--format=%H %cI"])).trim().split("\n").filter(Boolean);
+    const dates = commits.length ? (await git(ws, ["show", "-s", "--format=%H %cI", ...commits])).trim().split("\n").filter(Boolean) : [];
     for (const line of dates) {
       const [sha, date] = line.split(" ");
       if (date && Date.parse(date) > limit) problems.push(`commit ${sha?.slice(0, 12)} is dated ${date}, after the PR day`);

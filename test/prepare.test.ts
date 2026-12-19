@@ -65,6 +65,15 @@ describe("PR-day checkout", () => {
     await expect(assertNoLaterHistory(ws, input)).rejects.toThrow(/later/);
   });
 
+  it("refuses an unknown later commit that is only reachable from the reflog", async () => {
+    const ws = await prepareWorkspace(input, join(root, "data"));
+    writeFileSync(join(ws, "later.ts"), "export const later = true;\n");
+    await git(ws, ["add", "-A"]);
+    await run("git", ["commit", "--quiet", "-m", "a later change"], { cwd: ws, env: { ...process.env, GIT_AUTHOR_DATE: "2026-07-02T00:00:00Z", GIT_COMMITTER_DATE: "2026-07-02T00:00:00Z" } });
+    await git(ws, ["reset", "--quiet", "--hard", "HEAD~1"]);
+    await expect(assertNoLaterHistory(ws, input)).rejects.toThrow(LeakError);
+  });
+
   it("refuses when the fix's regression test is in the files", async () => {
     const ws = await prepareWorkspace(input, join(root, "data"));
     writeFileSync(join(ws, "notes.md"), "keeps the score after a restart\n");
