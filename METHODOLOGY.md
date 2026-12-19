@@ -26,6 +26,61 @@ The target is 36 bugs from 3 repositories, about 12 per bucket, with about half 
 
 The **pilot** is vitejs/vite#21103 (fixed by vitejs/vite#21166). It merged before the cutoff, so it is not one of the 36. We report it separately as "pre-cutoff".
 
+### 1.1 How the 36 are found and picked
+
+Written on 2026-12-19, before any candidate was judged. Only a feasibility count (how many fix PRs name an earlier PR, per repository) came before it.
+
+**Repositories,** considered in this order:
+
+1. `tldraw/tldraw`: a UI app and SDK (infinite canvas).
+2. `vitest-dev/vitest`: a test framework with its own UI app (Vitest UI, browser mode).
+3. `adobe/react-spectrum`: a component library (React Aria, React Spectrum).
+
+**Window:** both PRs merged from 2026-07-01 to 2026-12-18 (search run on 2026-12-19).
+
+**Step 1, list every merged PR.** For each repository and each month (Jul, Aug, Sep, Oct, Nov, 1–18 Dec), one GitHub GraphQL search:
+
+```
+repo:<owner>/<repo> is:pr is:merged merged:<first day>..<last day>
+```
+
+**Step 2, find pairs.** A pair is a later PR (the fix) whose title or description names an earlier PR from step 1 as `#N` or as a link to `github.com/<owner>/<repo>/pull/N`, where N merged before the fix. A fix that names several PRs gives one pair per named PR.
+
+**Step 3, automatic drops,** in this order (the first that applies is the logged reason):
+
+- `cherry-pick`: the fix is a hotfix or cherry-pick copy of another PR (title starts `[HOTFIX]`, or it says "cherry-pick").
+- `release`: the fix title is a release, version or dependency bump.
+- `no-test`: the fix changes no test file (path in `__tests__/`, `test/`, `tests/`, `e2e/` or `spec/`, or a `.test.*`, `.spec.*` or `.test-d.ts` file).
+- `too-big`: the buggy PR changes 600 lines or more (additions + deletions).
+
+**Step 4, judge each remaining pair by hand,** in this order: repositories in the order above; inside a repository, newest fix merge first; for one fix, the highest named PR number first. A pair is kept only if all of these hold. The first that fails is the logged reason:
+
+- `not-caused`: the fix says the named PR caused the bug, reverts it, or fixes the code it added. "Same issue as #N", "stacked on #N", "follows #N" or a feature built on #N do not count.
+- `not-a-bug`: the fix repairs behaviour a user or caller can see. Performance work, flaky tests, docs, refactors, CI and benchmark changes do not count.
+- `no-regression-test`: the fix adds or changes a test that checks that behaviour, and reading the test and the buggy code shows it would fail before the fix. (`pnpm cvo check` proves this later; see below.)
+- `not-maintainer`: the fix author is a maintainer, which here means GitHub shows them as `MEMBER`, `OWNER` or `COLLABORATOR` of the repository.
+- `security`: nothing about auth, permissions, tokens, secrets, CSP, sandboxes, rate limits or input sanitising.
+- `not-local`: the test runs on one machine with the repo's own install: a unit test, or a Playwright or browser-mode test with a local browser. Tests that need a cloud service, a real database, secrets or CI-only setup do not count.
+- `duplicate`: one bug per buggy PR and one per fix PR. The first kept pair in the order above wins.
+
+**Bucket,** set by what the fix's test checks:
+
+- **UI:** the test renders, draws or drives input (pointer, keyboard, focus, screen-reader text).
+- **Platform:** the test runs a build, CLI, config, server or process lifecycle, a runtime environment, a public API contract or a type check.
+- **Logic:** everything else: values, state, caching, async order.
+
+**Visible in the diff** (`visible_in_diff`), set before any review runs:
+
+- `yes`: the fix changes or removes a line of non-test code that the buggy PR added or changed. A reviewer reading only the diff sees the faulty line.
+- `no`: the fix changes only code the buggy PR did not touch. The bug comes from how the new code meets existing code outside the diff.
+- First a script compares the fix's removed lines with the buggy PR's added lines. If the fix only adds lines, the label is set by hand with the rule above, and the reason is written in the log.
+
+**Filling 36:** per bucket, take kept bugs round-robin across the repositories in the order above, each repository's list in the step 4 order, until the bucket has 12. Then, if fewer than 15 or more than 21 of the 36 are `yes`, in the bucket with the largest gap, swap its last pick of the larger label for its next unpicked bug of the smaller label, and repeat. A bucket with fewer than 12 kept bugs takes all of them, and we stop and ask; no rule is relaxed without the owner.
+
+**Later replacement:** if `pnpm cvo check` shows a picked test does not fail 3/3 on the buggy code and pass 3/3 on the fix, the bug is dropped with reason `check-failed` and replaced by the next unpicked bug in the same bucket, by the same order.
+
+**Log:** every pair from step 2 is a row in `results/candidates.csv`, with its decision and reason, including the automatic drops.
+
 ## 2. PR-day rule
 
 The reviewer must see the pull request as it was on the day it was opened, and nothing later.
