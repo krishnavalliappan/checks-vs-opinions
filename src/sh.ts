@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 
 export interface RunResult {
   code: number;
+  timedOut?: boolean;
   stdout: string;
   stderr: string;
   ms: number;
@@ -13,6 +14,8 @@ export interface RunOptions {
   input?: string;
   timeoutMs?: number;
   echo?: boolean;
+  /** Filled with the time (ms after start) each stdout line arrived, for per-step timing. */
+  lineTimes?: number[];
 }
 
 export function run(cmd: string, args: string[], opts: RunOptions = {}): Promise<RunResult> {
@@ -25,9 +28,20 @@ export function run(cmd: string, args: string[], opts: RunOptions = {}): Promise
     });
     let stdout = "";
     let stderr = "";
-    const timer = opts.timeoutMs ? setTimeout(() => child.kill("SIGTERM"), opts.timeoutMs) : undefined;
+    let timedOut = false;
+    const timer = opts.timeoutMs
+      ? setTimeout(() => {
+          timedOut = true;
+          child.kill("SIGTERM");
+        }, opts.timeoutMs)
+      : undefined;
     child.stdout.on("data", (d: Buffer) => {
-      stdout += d.toString();
+      const chunk = d.toString();
+      if (opts.lineTimes) {
+        const now = Date.now() - start;
+        for (const c of chunk) if (c === "\n") opts.lineTimes.push(now);
+      }
+      stdout += chunk;
       if (opts.echo) process.stdout.write(d);
     });
     child.stderr.on("data", (d: Buffer) => {
@@ -37,7 +51,7 @@ export function run(cmd: string, args: string[], opts: RunOptions = {}): Promise
     child.on("error", reject);
     child.on("close", (code) => {
       if (timer) clearTimeout(timer);
-      resolvePromise({ code: code ?? 1, stdout, stderr, ms: Date.now() - start });
+      resolvePromise({ code: code ?? 1, timedOut, stdout, stderr, ms: Date.now() - start });
     });
     child.stdin.end(opts.input ?? "");
   });

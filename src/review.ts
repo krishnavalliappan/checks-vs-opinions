@@ -1,44 +1,21 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import type { Bug } from "./bugs.ts";
 import { resultsDirFor } from "./bugs.ts";
 import { repoRoot, type AgentSpec, type Config } from "./config.ts";
-import { parseCsv, toCsv } from "./csv.ts";
+import { parseCsv } from "./csv.ts";
+import { appendRow } from "./env.ts";
 import { parseFindings } from "./findings.ts";
-import { commandFor, runAgent, sanitize } from "./harness.ts";
+import { writeFindingsTable } from "./findings-table.ts";
+import { commandFor, runAgent } from "./harness.ts";
 import { reviewPrompt } from "./prompt.ts";
+import { RUN_COLUMNS, recordFailed, recordRun } from "./runlog.ts";
 import { shellQuote } from "./sh.ts";
 import { readyWorkspace } from "./workspace.ts";
 import { workspacePath } from "./prepare.ts";
 import { requireCanary } from "./doctor.ts";
 
-export const RUN_COLUMNS = [
-  "run_id",
-  "bug",
-  "set",
-  "reviewer",
-  "prompt",
-  "run",
-  "cli",
-  "cli_version",
-  "node_version",
-  "model_requested",
-  "model_reported",
-  "effort",
-  "date",
-  "started_at",
-  "wall_s",
-  "input_tokens",
-  "cached_input_tokens",
-  "output_tokens",
-  "reasoning_tokens",
-  "list_price_usd",
-  "web_requests",
-  "tool_calls",
-  "exit_code",
-  "findings",
-  "dir",
-];
+export { RUN_COLUMNS };
 
 export function runId(bug: Bug, reviewer: string, prompt: string, run: number): string {
   return `${bug.id}__${reviewer}__${prompt}__r${run}`;
@@ -53,10 +30,12 @@ export function loadRuns(cfg: Config): Record<string, string>[] {
   return existsSync(f) ? parseCsv(readFileSync(f, "utf8")) : [];
 }
 
-/** Why a finished review must not be scored (failed CLI, plan limit, or web access), or undefined if it may. */
-export function runFailure(exitCode: number, webRequests: number): string | undefined {
+/** Why a finished review must not be scored (failed CLI, timeout, plan limit, or web access), or undefined if it may. */
+export function runFailure(exitCode: number, webRequests: number, timedOut = false, answer = "x"): string | undefined {
+  if (timedOut) return "timed out";
   if (exitCode !== 0) return `failed (exit ${exitCode})`;
   if (webRequests > 0) return `made ${webRequests} web requests; the harness is not offline`;
+  if (!answer.trim()) return "empty answer";
   return undefined;
 }
 
@@ -88,45 +67,17 @@ export async function review(cfg: Config, bug: Bug, opts: ReviewOptions): Promis
       const prompt = await reviewPrompt(cfg, bug, ws, variant);
       console.log(`run  ${id} ...`);
       const r = await runAgent(cfg, spec, ws, prompt);
+      const ident = { run_id: id, kind: "review" as const, bug: bug.id, set: bug.set, reviewer: spec.id, prompt: variant, run: opts.run };
+      const failure = runFailure(r.exitCode, r.webRequests, r.timedOut, r.answer);
+      if (failure) {
+        await recordFailed(cfg, dir, ident, r, prompt, ws, failure);
+        throw new Error(`${id} ${failure}; logs kept in ${relative(repoRoot, dir)}/raw/failed/, not scored, and a rerun will retry it`);
+      }
       const findings = parseFindings(r.answer);
-      mkdirSync(dir, { recursive: true });
-      writeFileSync(join(dir, "prompt.md"), prompt);
-      writeFileSync(join(dir, "answer.md"), sanitize(r.answer) + "\n");
-      writeFileSync(join(dir, "transcript.jsonl"), sanitize(r.transcript));
-      const row = {
-        run_id: id,
-        bug: bug.id,
-        set: bug.set,
-        reviewer: spec.id,
-        prompt: variant,
-        run: opts.run,
-        cli: r.cli,
-        cli_version: r.cliVersion,
-        node_version: process.version,
-        model_requested: r.modelRequested,
-        model_reported: r.modelReported,
-        effort: r.effort,
-        date: r.startedAt.slice(0, 10),
-        started_at: r.startedAt,
-        wall_s: (r.wallMs / 1000).toFixed(1),
-        input_tokens: r.usage.input,
-        cached_input_tokens: r.usage.cachedInput,
-        output_tokens: r.usage.output,
-        reasoning_tokens: r.usage.reasoning,
-        list_price_usd: r.listPriceUsd ?? "",
-        web_requests: r.webRequests,
-        tool_calls: r.toolCalls.length,
-        exit_code: r.exitCode,
-        findings: findings.length,
-        dir: relative(repoRoot, dir),
-      };
-      writeFileSync(join(dir, "meta.json"), JSON.stringify({ ...row, command: r.command.map(sanitize), tool_calls: r.toolCalls.map(sanitize) }, null, 2) + "\n");
-      console.log(`     exit ${r.exitCode}, ${findings.length} findings, ${row.wall_s}s, ${r.usage.input} in / ${r.usage.output} out tokens, web requests ${r.webRequests}`);
-      const failure = runFailure(r.exitCode, r.webRequests);
-      if (failure) throw new Error(`${id} ${failure}; not recorded in runs.csv, so a rerun will retry it (see ${relative(repoRoot, dir)}/transcript.jsonl)`);
-      const csv = runsCsvPath(cfg);
-      if (!existsSync(csv)) writeFileSync(csv, RUN_COLUMNS.join(",") + "\n");
-      appendFileSync(csv, toCsv([row], RUN_COLUMNS).split("\n")[1] + "\n");
+      const meta = await recordRun(cfg, dir, ident, r, prompt, ws, { findings: findings.length });
+      console.log(`     ${findings.length} findings, ${meta.wall_s}s, ${meta.input_tokens} in / ${meta.output_tokens} out tokens, ${meta.tool_calls} tool calls, ${meta.files_read} files read, raw ${Math.round(meta.raw_bytes / 1024)} KB`);
+      appendRow(runsCsvPath(cfg), meta, RUN_COLUMNS);
     }
   }
+  if (!opts.dryRun) await writeFindingsTable(cfg, bug);
 }

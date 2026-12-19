@@ -108,10 +108,10 @@ describe("owner confirmations", () => {
     const { join } = await import("node:path");
     const { previousConfirmations } = await import("../src/tag.ts");
     const f = join(mkdtempSync(join(tmpdir(), "cvo-tags-")), "tags.csv");
-    writeFileSync(f, "finding,run_id,item,final_tag,owner_confirmed\nF01,r1,1,caught,yes\nF02,r1,2,noise,pending\n");
+    writeFileSync(f, "finding,run_id,item,final_tag,owner_confirmed,owner_confirmed_at\nF01,r1,1,caught,yes,2026-12-19T20:28:00Z\nF02,r1,2,noise,pending,\n");
     const m = previousConfirmations(f);
-    expect(m.get("r1#1#caught")).toBe("yes");
+    expect(m.get("r1#1#caught")).toEqual({ status: "yes", at: "2026-12-19T20:28:00Z" });
     expect(m.get("r1#1#partial")).toBeUndefined();
-    expect(m.get("r1#2#noise")).toBe("pending");
+    expect(m.get("r1#2#noise")?.status).toBe("pending");
   });
 });
