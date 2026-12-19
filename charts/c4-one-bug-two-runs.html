@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C4: one bug, two runs</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper-50:oklch(0.985 0.006 95);--paper-100:oklch(0.965 0.008 95);--paper-500:oklch(0.78 0.015 100);
+--ink-900:oklch(0.18 0.02 145);--ink-600:oklch(0.45 0.02 145);--green-600:oklch(0.45 0.14 145);--green-dk:oklch(0.79 0.2 135);
+--night-900:oklch(0.155 0.016 155);--night-800:oklch(0.2 0.018 155);--night-700:oklch(0.31 0.025 150);--fog-100:oklch(0.92 0.012 105);--fog-400:oklch(0.66 0.018 120);
+--red-dk:oklch(0.72 0.17 25);--font-sans:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;--font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper-100);color:var(--ink-900);font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:48px 24px}
+.k{font:500 12px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--green-600)}
+h2{font:600 28px/1.2 var(--font-sans);letter-spacing:-.02em;margin:12px 0 8px}
+.dek{font:400 16px/1.55 var(--font-sans);color:var(--ink-600);margin:0 0 24px;max-width:62ch}
+figure{margin:0;padding:24px;border:1px solid var(--paper-500);background:var(--paper-50)}
+.runs{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:720px){.runs{grid-template-columns:1fr 1fr}}
+.term{background:var(--night-900);color:var(--fog-100);border:1px solid var(--night-700);box-shadow:4px 4px 0 var(--paper-500)}
+.term header{display:flex;gap:12px;align-items:center;padding:10px 14px;background:var(--night-800);border-bottom:1px solid var(--night-700);font:500 12px/1 var(--font-mono);color:var(--fog-400)}
+.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--night-700);display:block}
+.term pre{margin:0;padding:16px;font:400 13px/1.7 var(--font-mono);white-space:pre-wrap}
+.term b{font-weight:500}.p{color:var(--green-dk)}.ok{color:var(--green-dk)}.bad{color:var(--red-dk)}
+.sub{margin:0;padding:0 16px 14px;font:400 12px/1.4 var(--font-mono);color:var(--fog-400)}
+figcaption{margin-top:16px;font:400 13px/1.5 var(--font-sans);color:var(--ink-600)}
+.fig-n{font-family:var(--font-mono);color:var(--ink-900)}
+</style></head><body><main class="wrap">
+<div class="k">checks-vs-opinions · C4</div>
+<h2>One bug, two runs</h2>
+<p class="dek">An audit score where "n/a" quietly counts as "no". The test came first and failed. Then the fix, and the same test passed. Same command, same answer every time.</p>
+<figure>
+<div class="runs">
+<section class="term" data-run="1" data-sha="1984998" data-status="failed" data-expected="100" data-received="50" data-passed="1" data-failed="1">
+  <header><span class="dots"><i></i><i></i><i></i></span><span>run 1 · test commit · 1984998</span></header>
+  <pre><span class="p">$</span> vitest run e3-one-bug-two-runs/audit-score.test.ts
+<span class="bad">×</span> does not count n/a items against the score
+  expected <b>100</b>, got <b class="bad">50</b>
+
+<span class="bad">FAIL</span>  Tests 1 failed | 1 passed</pre>
+  <p class="sub">S2 example: failing test, n/a must not count as no</p>
+</section>
+<section class="term" data-run="2" data-sha="0822c41" data-status="passed" data-expected="" data-received="" data-passed="2" data-failed="0">
+  <header><span class="dots"><i></i><i></i><i></i></span><span>run 2 · fix commit · 0822c41</span></header>
+  <pre><span class="p">$</span> vitest run e3-one-bug-two-runs/audit-score.test.ts
+<span class="ok">✓</span> does not count n/a items against the score
+<span class="ok">✓</span> scores half when one of two items fails
+
+<span class="ok">PASS</span>  Tests 2 passed</pre>
+  <p class="sub">S2 example: fix, leave n/a items out of the score</p>
+</section>
+</div>
+<figcaption><span class="fig-n">Figure C4.</span> auditScore(["yes", "n/a"]) should be 100. Run 1 is the commit that added the test; run 2 is the fix commit. Made-up example; real terminal output in e3-one-bug-two-runs/runs/.</figcaption>
+</figure>
+</main></body></html>

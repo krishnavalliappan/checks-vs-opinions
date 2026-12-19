@@ -100,3 +100,18 @@ describe("recording a review", () => {
     expect(runFailure(0, 2)).toMatch(/web requests/);
   });
 });
+
+describe("owner confirmations", () => {
+  it("survive a re-run only while the final tag stays the same", async () => {
+    const { mkdtempSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { previousConfirmations } = await import("../src/tag.ts");
+    const f = join(mkdtempSync(join(tmpdir(), "cvo-tags-")), "tags.csv");
+    writeFileSync(f, "finding,run_id,item,final_tag,owner_confirmed\nF01,r1,1,caught,yes\nF02,r1,2,noise,pending\n");
+    const m = previousConfirmations(f);
+    expect(m.get("r1#1#caught")).toBe("yes");
+    expect(m.get("r1#1#partial")).toBeUndefined();
+    expect(m.get("r1#2#noise")).toBe("pending");
+  });
+});

@@ -7,6 +7,7 @@ import { prepareWorkspace, workspacePath } from "./prepare.ts";
 import { review } from "./review.ts";
 import { tag } from "./tag.ts";
 import { charts } from "./charts.ts";
+import { oneBug } from "./one-bug.ts";
 import { prepareInput } from "./workspace.ts";
 
 const HELP = `pnpm cvo <step> [bug] [options]
@@ -23,6 +24,7 @@ Steps:
   tag <bug>            Blind, shuffled tagging by the two AI taggers
       --tiebreak <file>  merge the tie-breaker's JSON answer for disputed findings
   charts               Draw chart C1 from the data and check it matches
+  one-bug              Replay the S2 example: its test at the test commit (must FAIL), then at the fix commit (must PASS); draws C4
 
   --dry-run            Show what would run, without calling a model or running tests
   bug "all"            every bug in prs.csv
@@ -95,6 +97,8 @@ async function main(): Promise<number> {
     case "tag":
       for (const bug of bugsFor(cfg, bugId)) await tag(cfg, bug, { dryRun, tiebreak: values.tiebreak });
       return 0;
+    case "one-bug":
+      return (await oneBug(dryRun)) ? 0 : 1;
     case "charts":
       return (await charts(cfg, dryRun)) ? 0 : 1;
     default:

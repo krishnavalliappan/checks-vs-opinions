@@ -15,10 +15,12 @@ Pilot only (S1): one pre-cutoff bug, vitejs/vite#21103 (fixed by vitejs/vite#211
 
 | Arm | Pilot result (vite#21103) |
 |---|---|
-| AI review | See [results/pilot/vite-21103/scores.csv](results/pilot/vite-21103/scores.csv) (tags pending the owner's confirmation) |
+| AI review | See [results/pilot/vite-21103/scores.csv](results/pilot/vite-21103/scores.csv) (all 21 tags confirmed by the owner on 2026-12-19) |
 | Check | See [results/pilot/vite-21103/check.json](results/pilot/vite-21103/check.json) |
 
-Draft chart: [charts/c1-pilot.html](charts/c1-pilot.html), data in [charts/c1-pilot.csv](charts/c1-pilot.csv).
+Chart C1 (pilot): [charts/c1-pilot.html](charts/c1-pilot.html), data in [charts/c1-pilot.csv](charts/c1-pilot.csv).
+
+**One bug, two runs (S2):** a made-up example where the test fails first, then passes after the fix. Replay it with `pnpm cvo one-bug`. See [e3-one-bug-two-runs/](e3-one-bug-two-runs/) and figure C4 ([charts/c4-one-bug-two-runs.html](charts/c4-one-bug-two-runs.html)).
 
 ## Quickstart
 
@@ -39,6 +41,7 @@ Other steps:
 |---|---|
 | `pnpm cvo prepare <bug>` | Builds the PR-day checkout in `~/.cache/cvo/ws/<bug>`: the code before the PR plus the PR's change, two commits, no later history. Refuses if anything later is found |
 | `pnpm cvo tag <bug>` | Removes model names, shuffles, and runs the two blind AI taggers. Disagreements go to a tie-breaker (`--tiebreak <answer.json>`) |
+| `pnpm cvo one-bug` | Replays the S2 example in [e3-one-bug-two-runs/](e3-one-bug-two-runs/): the test fails at the test commit (expected 100, got 50), then passes at the fix commit. Draws figure C4 |
 | `pnpm cvo charts` | Draws chart C1 from the data and checks that every bar matches its CSV |
 | `--dry-run` | On any step: shows what would run, without calling a model or running tests |
 

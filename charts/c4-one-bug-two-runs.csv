@@ -1,0 +1,3 @@
+run,label,sha,subject,status,exit_code,passed,failed,failing_test,expected,received
+1,test commit,1984998b6420c016497826d6f92b1f6f00753f37,"S2 example: failing test, n/a must not count as no",failed,1,1,1,does not count n/a items against the score,100,50
+2,fix commit,0822c41b1344ca96da53cf700cd4567c0e74c828,"S2 example: fix, leave n/a items out of the score",passed,0,2,0,,,
