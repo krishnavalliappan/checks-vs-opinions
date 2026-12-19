@@ -169,3 +169,28 @@ describe("a finding that cites several line ranges", () => {
     expect(diffPosition(locations(text), changed)).toBe("changed-lines");
   });
 });
+
+describe("files a Claude reviewer read", () => {
+  it("include files whose lines a Grep showed, but not a bare list of file names", async () => {
+    const { mkdtempSync, mkdirSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const { parseClaudeStream } = await import("../src/harness.ts");
+    const ws = mkdtempSync(join(tmpdir(), "cvo-ws-"));
+    mkdirSync(join(ws, "src"));
+    for (const f of ["a.ts", "b.ts", "c.ts"]) writeFileSync(join(ws, "src", f), "x\n");
+    const ev = (o: unknown) => JSON.stringify(o);
+    const stream = [
+      ev({ type: "assistant", message: { content: [{ type: "tool_use", id: "g1", name: "Grep", input: { pattern: "x", output_mode: "content", "-n": true } }] } }),
+      ev({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: "g1", content: "src/a.ts:12:  const x = 1\nsrc/b.ts:3:x()" }] } }),
+      ev({ type: "assistant", message: { content: [{ type: "tool_use", id: "g2", name: "Grep", input: { pattern: "x" } }] } }),
+      ev({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: "g2", content: "Found 1 file\nsrc/c.ts" }] } }),
+      ev({ type: "result", result: "done", usage: {} }),
+    ].join("\n");
+    const p = parseClaudeStream(stream, [], ws);
+    expect(p.toolCalls.map((c) => c.files)).toEqual([["src/a.ts", "src/b.ts"], []]);
+    const { grepFiles } = await import("../src/harness.ts");
+    expect(grepFiles("src/c.ts-1-import x\nsrc/c.ts:2:x()\n--\nsrc/a.ts-9-y", ws)).toEqual(["src/c.ts", "src/a.ts"]);
+    expect(grepFiles("218:export type { X }", ws, "./src/b.ts")).toEqual(["src/b.ts"]);
+  });
+});

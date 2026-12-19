@@ -299,6 +299,30 @@ function contentText(c: unknown): string {
   return c === undefined ? "" : JSON.stringify(c);
 }
 
+/**
+ * Workspace files whose lines a Grep in content mode showed: "path:line:text", context lines
+ * "path-line-text", or bare "line:text" when the Grep searched one file.
+ */
+export function grepFiles(output: string, ws: string, searched = ""): string[] {
+  const files = new Set<string>();
+  const add = (fp: string) => {
+    const rel = relative(ws, resolve(ws, fp));
+    if (rel && !rel.startsWith("..") && existsSync(resolve(ws, rel)) && statSync(resolve(ws, rel)).isFile()) files.add(rel);
+    return files.has(rel);
+  };
+  for (const line of output.split("\n")) {
+    if (/^\d+[:-]/.test(line)) {
+      if (searched) add(searched);
+      continue;
+    }
+    const withLine = /^(.+?)[:-]\d+[:-]/.exec(line)?.[1];
+    if (withLine && add(withLine)) continue;
+    const plain = /^([^:\n]+):/.exec(line)?.[1];
+    if (plain) add(plain);
+  }
+  return [...files];
+}
+
 /** Reads a `claude -p --output-format stream-json --verbose` stream. */
 export function parseClaudeStream(stream: string, lineTimes: number[], ws: string) {
   const calls = new Map<string, ToolCall>();
@@ -346,6 +370,7 @@ export function parseClaudeStream(stream: string, lineTimes: number[], ws: strin
         call.ended_ms = t;
         call.status = c.is_error ? (SANDBOX_DENIED.test(call.output) ? "denied" : "error") : "ok";
         if (call.status !== "ok") call.files = [];
+        else if (call.tool === "Grep" && (call.input as { output_mode?: string }).output_mode === "content") call.files = grepFiles(call.output, ws, String((call.input as { path?: string }).path ?? ""));
       }
     }
   });
