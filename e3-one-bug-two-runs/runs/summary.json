@@ -1,0 +1,31 @@
+{
+  "test": "e3-one-bug-two-runs/audit-score.test.ts",
+  "date": "2026-12-19T20:31:00.963Z",
+  "node": "v22.22.3",
+  "runs": [
+    {
+      "run": 1,
+      "label": "test commit",
+      "sha": "1984998b6420c016497826d6f92b1f6f00753f37",
+      "subject": "S2 example: failing test, n/a must not count as no",
+      "status": "failed",
+      "passed": 1,
+      "failed": 1,
+      "failing_test": "does not count n/a items against the score",
+      "received": "50",
+      "expected": "100"
+    },
+    {
+      "run": 2,
+      "label": "fix commit",
+      "sha": "0822c41b1344ca96da53cf700cd4567c0e74c828",
+      "subject": "S2 example: fix, leave n/a items out of the score",
+      "status": "passed",
+      "passed": 2,
+      "failed": 0,
+      "failing_test": "",
+      "received": "",
+      "expected": ""
+    }
+  ]
+}

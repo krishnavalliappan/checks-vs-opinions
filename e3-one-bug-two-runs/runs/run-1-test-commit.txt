@@ -1,0 +1,37 @@
+$ pnpm exec vitest run e3-one-bug-two-runs/audit-score.test.ts   # at 1984998 S2 example: failing test, n/a must not count as no
+
+ RUN  v5.1.2 .
+
+ ❯ e3-one-bug-two-runs/audit-score.test.ts (2 tests | 1 failed) 5ms
+   ❯ auditScore (2)
+     × does not count n/a items against the score 4ms
+     ✓ scores half when one of two items fails 0ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  15:31:00
+   Duration  127ms (transform 56%, import 24%, tests 13%, worker 6%)
+
+JSON report written to ./.vitest.json
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  e3-one-bug-two-runs/audit-score.test.ts > auditScore > does not count n/a items against the score
+AssertionError: expected 50 to be 100 // Object.is equality
+
+- Expected
++ Received
+
+- 100
++ 50
+
+ ❯ e3-one-bug-two-runs/audit-score.test.ts:6:40
+      4| describe("auditScore", () => {
+      5|   it("does not count n/a items against the score", () => {
+      6|     expect(auditScore(["yes", "n/a"])).toBe(100);
+       |                                        ^
+      7|   });
+      8|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
