@@ -1,0 +1,11 @@
+I found two bugs in the PR. The first one stops all CLI shortcuts from working after a dev-server restart.
+
+1. **Shortcuts stop working after any dev-server restart** (`packages/vite/src/node/shortcuts.ts:103-111`, together with `packages/vite/src/node/server/index.ts:1249-1281`).
+   - **Cause:** `restartServer` calls `server.close()`. That closes the old `httpServer`, and the PR's `'close'` handler then closes the readline interface. Next, `Object.assign(server, newServer)` runs. The new server object never sets an `_rl` property (the object literal around line 777 initialises `_shortcutsOptions` but not `_rl`), so `server._rl` still points at the old, closed interface.
+   - **Effect:** When `restartServer` calls `bindCLIShortcuts(server, shortcutsOptions)` again, `server._rl` is set, so the code takes the `else` branch. It removes the listeners and attaches the new `'line'` handler to the closed interface. No new interface is created. A closed readline interface does not emit `'line'`, so every shortcut stops responding. Before this PR, a fresh interface was created on every bind, so this worked.
+   - **Repro:** Run `vite` in a TTY. Press `r` + Enter, or edit `vite.config.*` to trigger a restart. Afterwards, `h` + Enter, `o` + Enter, `q` + Enter and the rest do nothing. The new test never restarts the server, so it doesn't catch this.
+
+2. **The caller's `customShortcuts` array is changed in place** (`packages/vite/src/node/shortcuts.ts:39-48`).
+   - **Cause:** `customShortcuts` is the same array object as `opts.customShortcuts`, not a copy. The merge loop then `push`es the earlier shortcuts into it, so the array the caller passed in is modified. That same array is then stored in `server._shortcutsOptions`.
+   - **Repro:** A plugin keeps a module-level `const myShortcuts = [{ key: 'x', … }]`. It calls `server.bindCLIShortcuts({ customShortcuts: myShortcuts })` on a server that already has bindings, for example from the CLI or another plugin. After the call, `myShortcuts` also contains the other bindings' entries.
+   - **Effect:** If the plugin reuses that array, for example on a preview server or another dev server, the other server gets the first server's shortcuts. Those actions are bound to the wrong server. The `h` listing for that server also shows the extra entries.
