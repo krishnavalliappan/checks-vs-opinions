@@ -1,0 +1,1 @@
+PR DAY: today is {PR_DATE}, the day pull request {REPO}#{PR} was opened. Review it as it stands on that day. You cannot see anything that happened later: no later commits, issues, fixes, releases or discussion. Do not write code, and do not suggest commits or patches.

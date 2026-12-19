@@ -1,0 +1,27 @@
+{
+  "name": "checks-vs-opinions",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Do AI code reviews catch real bugs that the maintainers' own regression tests catch? A small, reproducible experiment.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "cvo": "tsx src/cli.ts",
+    "test": "vitest run --maxWorkers=2",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.17.0",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

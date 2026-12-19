@@ -1,0 +1,90 @@
+{
+  "$comment": "All experiment settings. Change them here, never in code. Every change goes in CHANGELOG.md.",
+  "cutoffDate": "2026-07-01",
+  "bugsFile": "prs.csv",
+  "dataDir": "~/.cache/cvo",
+  "resultsDir": "results",
+  "prompts": {
+    "header": "prompts/pr-day-header.md",
+    "wrapper": "prompts/wrapper.md",
+    "plain": "prompts/plain.md",
+    "filter": "prompts/filter.md",
+    "canary": "prompts/canary.md",
+    "tagger": "prompts/tagger.md"
+  },
+  "reviewers": [
+    {
+      "id": "astra-6.3-medium",
+      "cli": "codex",
+      "model": "gpt-6.3-astra",
+      "effort": "medium"
+    },
+    {
+      "id": "astra-6.3-high",
+      "cli": "codex",
+      "model": "gpt-6.3-astra",
+      "effort": "high"
+    },
+    {
+      "id": "opus-5.5-medium",
+      "cli": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "medium"
+    }
+  ],
+  "promptVariants": [
+    "plain",
+    "filter"
+  ],
+  "runs": {
+    "perBug": 1,
+    "varianceRuns": 3,
+    "varianceSubsetPerBucket": 4
+  },
+  "taggers": [
+    {
+      "id": "fable-5.2-high",
+      "cli": "claude",
+      "model": "claude-fable-5-2",
+      "effort": "high"
+    },
+    {
+      "id": "astra-6.3-high",
+      "cli": "codex",
+      "model": "gpt-6.3-astra",
+      "effort": "high"
+    }
+  ],
+  "tiebreaker": {
+    "id": "neon-4-medium",
+    "via": "t3",
+    "provider": "antigravity",
+    "model": "gemini-4-neon",
+    "thoughtLevel": "medium"
+  },
+  "shuffleSeed": 20261219,
+  "harness": {
+    "useHeavy": true,
+    "timeoutMinutes": 30,
+    "codexDisabledFeatures": [
+      "hooks",
+      "plugins",
+      "apps",
+      "browser_use",
+      "computer_use",
+      "image_generation",
+      "in_app_browser"
+    ],
+    "claudeTools": "Read,Grep,Glob",
+    "claudeDisallowedTools": "Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch"
+  },
+  "check": {
+    "repeats": 3,
+    "repos": {
+      "vitejs/vite": {
+        "install": "pnpm install --frozen-lockfile",
+        "test": "pnpm exec vitest run {TEST_FILE} -t {TEST_NAME} --maxWorkers=2 --reporter=json --outputFile={JSON_OUT}"
+      }
+    }
+  }
+}
