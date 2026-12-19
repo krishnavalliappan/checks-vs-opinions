@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C1 draft: who caught the bug?</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper-50:oklch(0.985 0.006 95);--paper-100:oklch(0.965 0.008 95);--paper-200:oklch(0.935 0.01 95);--paper-500:oklch(0.78 0.015 100);
+--ink-900:oklch(0.18 0.02 145);--ink-600:oklch(0.45 0.02 145);--green-600:oklch(0.45 0.14 145);--amber:oklch(0.62 0.13 75);--red:oklch(0.58 0.22 28);
+--font-sans:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;--font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper-100);color:var(--ink-900);font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:48px 24px}
+.k{font:500 12px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--green-600)}
+h2{font:600 28px/1.2 var(--font-sans);letter-spacing:-.02em;margin:12px 0 8px}
+.dek{font:400 16px/1.55 var(--font-sans);color:var(--ink-600);margin:0 0 24px;max-width:60ch}
+figure{margin:0;padding:24px;border:1px solid var(--paper-500);background:var(--paper-50)}
+.c-group h3{font:500 13px/1.4 var(--font-mono);color:var(--ink-600);margin:0 0 16px}
+.c-group h3::before{content:"$ ";color:var(--green-600)}
+.c-row{display:grid;grid-template-columns:1fr;gap:6px;margin:0 0 20px}
+@media(min-width:640px){.c-row{grid-template-columns:240px 1fr 48px;gap:16px;align-items:center}}
+.c-name{display:flex;flex-direction:column;gap:2px}
+.arm{font:500 14px/1.3 var(--font-mono)}
+.arm-check{color:var(--green-600)}
+.what{font:400 13px/1.4 var(--font-sans);color:var(--ink-600)}
+.c-bar{display:block;width:100%;height:22px}
+.track{fill:var(--paper-200)}
+.fill-review{fill:var(--ink-900)}.fill-check{fill:var(--green-600)}.fill-partial{fill:var(--amber)}
+.ci{stroke:var(--red);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.c-pct{font:500 14px/1 var(--font-mono);text-align:right}
+@media(max-width:639px){.c-pct{text-align:left}}
+figcaption{margin-top:16px;font:400 13px/1.5 var(--font-sans);color:var(--ink-600)}
+.fig-n{font-family:var(--font-mono);color:var(--ink-900)}
+.draft{display:inline-block;margin-top:16px;padding:4px 8px;border:1px dashed var(--amber);font:500 12px/1.4 var(--font-mono);color:var(--ink-900)}
+</style></head><body><main class="wrap">
+<div class="k">checks-vs-opinions · C1 draft</div>
+<h2>Who caught the bug?</h2>
+<p class="dek">One pilot bug, read two ways: AI reviews of the pull request on the day it was opened, and the maintainers' later regression test run on the buggy and fixed code.</p>
+<figure>
+<section class="c-group"><h3>vite#21103 · logic · pre-cutoff pilot</h3><div class="c-row" data-bug="vite-21103" data-arm="review" data-n="6" data-caught="6" data-partial="0" data-rate="1.000" data-low95="0.610" data-high95="1.000">
+  <div class="c-name"><span class="arm arm-review">AI review</span><span class="what">caught in 6 of 6 reviews</span></div>
+  <svg class="c-bar" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="AI review: caught in 6 of 6 reviews">
+    <rect class="track" x="0" y="2" width="100" height="6"/>
+    <rect class="fill-review" x="0" y="2" width="100.00" height="6"/>
+    <rect class="fill-partial" x="100.00" y="2" width="0.00" height="6"/>
+    <line class="ci" x1="61.0" x2="100.0" y1="5" y2="5"/>
+    <line class="ci" x1="61.0" x2="61.0" y1="3" y2="7"/>
+    <line class="ci" x1="100.0" x2="100.0" y1="3" y2="7"/>
+  </svg>
+  <div class="c-pct">100%</div>
+</div>
+<div class="c-row" data-bug="vite-21103" data-arm="check" data-n="6" data-caught="6" data-partial="0" data-rate="1.000" data-low95="0.610" data-high95="1.000">
+  <div class="c-name"><span class="arm arm-check">Check</span><span class="what">right answer in 6 of 6 runs</span></div>
+  <svg class="c-bar" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="Check: right answer in 6 of 6 runs">
+    <rect class="track" x="0" y="2" width="100" height="6"/>
+    <rect class="fill-check" x="0" y="2" width="100.00" height="6"/>
+    <rect class="fill-partial" x="100.00" y="2" width="0.00" height="6"/>
+    <line class="ci" x1="61.0" x2="100.0" y1="5" y2="5"/>
+    <line class="ci" x1="61.0" x2="61.0" y1="3" y2="7"/>
+    <line class="ci" x1="100.0" x2="100.0" y1="3" y2="7"/>
+  </svg>
+  <div class="c-pct">100%</div>
+</div></section>
+<figcaption><span class="fig-n">Figure C1 (draft).</span> Bar = share caught. Amber = partial catch (not counted). Red whisker = 95% range (Wilson). Reviews: 3 reviewer setups × 2 prompts, 1 run each. Check: the fix's test, 3 runs on buggy code (must fail) and 3 on fixed code (must pass).</figcaption>
+<div class="draft">DRAFT · tags not yet confirmed by Krishna</div>
+</figure>
+</main></body></html>
