@@ -1,0 +1,14 @@
+{
+  "tagger": "astra-6.3-high",
+  "cli": "codex",
+  "cli_version": "codex-cli 0.179.0",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "started_at": "2026-12-19T20:03:51.445Z",
+  "wall_s": 43,
+  "input_tokens": 64507,
+  "output_tokens": 1648,
+  "reasoning_tokens": 175,
+  "web_requests": 0,
+  "exit_code": 0
+}

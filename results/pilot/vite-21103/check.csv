@@ -1,0 +1,7 @@
+bug,phase,sha,attempt,status,wall_s
+vite-21103,buggy,5ef557a96c4a1f2b3a3aa25c12df3ee87b4a03f5,1,failed,1.6
+vite-21103,buggy,5ef557a96c4a1f2b3a3aa25c12df3ee87b4a03f5,2,failed,1.6
+vite-21103,buggy,5ef557a96c4a1f2b3a3aa25c12df3ee87b4a03f5,3,failed,1.6
+vite-21103,fixed,3765f7baea36234bf3816eeed38776d27bfd3649,1,passed,1.7
+vite-21103,fixed,3765f7baea36234bf3816eeed38776d27bfd3649,2,passed,1.6
+vite-21103,fixed,3765f7baea36234bf3816eeed38776d27bfd3649,3,passed,1.6

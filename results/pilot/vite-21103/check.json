@@ -1,0 +1,66 @@
+{
+  "bug": "vite-21103",
+  "test_file": "packages/vite/src/node/__tests__/shortcuts.spec.ts",
+  "test_name": "rebinds shortcuts after server restart",
+  "buggy_sha": "5ef557a96c4a1f2b3a3aa25c12df3ee87b4a03f5",
+  "fixed_sha": "3765f7baea36234bf3816eeed38776d27bfd3649",
+  "buggy_failed": "3/3",
+  "fixed_passed": "3/3",
+  "verdict": "PASS: fails on buggy code every time, passes on fixed code every time",
+  "date": "2026-12-19T20:02:56.040Z",
+  "node": "v22.22.3",
+  "pnpm": "10.23.0",
+  "install": "pnpm install --frozen-lockfile",
+  "build": "pnpm --filter ./packages/vite run build-bundle",
+  "test": "pnpm exec vitest run {TEST_FILE} -t {TEST_NAME} --maxWorkers=2 --reporter=json --outputFile={JSON_OUT}",
+  "runs": [
+    {
+      "phase": "buggy",
+      "sha": "5ef557a96c4a1f2b3a3aa25c12df3ee87b4a03f5",
+      "attempt": 1,
+      "status": "failed",
+      "wall_s": 1.6,
+      "failure": "AssertionError: A new readline interface should be created after server restart.\n    at ~/.cache/cvo/check/vite-21103/packages/vite/src/node/__tests__/shortcuts.spec.ts:103:14\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file://~/.cache/cvo/check/vite-21103/node_modules/.pnpm/@vitest+runner@4.0.14/node_modules/@vitest/runner/dist/index.js:919:20"
+    },
+    {
+      "phase": "buggy",
+      "sha": "5ef557a96c4a1f2b3a3aa25c12df3ee87b4a03f5",
+      "attempt": 2,
+      "status": "failed",
+      "wall_s": 1.6,
+      "failure": "AssertionError: A new readline interface should be created after server restart.\n    at ~/.cache/cvo/check/vite-21103/packages/vite/src/node/__tests__/shortcuts.spec.ts:103:14\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file://~/.cache/cvo/check/vite-21103/node_modules/.pnpm/@vitest+runner@4.0.14/node_modules/@vitest/runner/dist/index.js:919:20"
+    },
+    {
+      "phase": "buggy",
+      "sha": "5ef557a96c4a1f2b3a3aa25c12df3ee87b4a03f5",
+      "attempt": 3,
+      "status": "failed",
+      "wall_s": 1.6,
+      "failure": "AssertionError: A new readline interface should be created after server restart.\n    at ~/.cache/cvo/check/vite-21103/packages/vite/src/node/__tests__/shortcuts.spec.ts:103:14\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file://~/.cache/cvo/check/vite-21103/node_modules/.pnpm/@vitest+runner@4.0.14/node_modules/@vitest/runner/dist/index.js:919:20"
+    },
+    {
+      "phase": "fixed",
+      "sha": "3765f7baea36234bf3816eeed38776d27bfd3649",
+      "attempt": 1,
+      "status": "passed",
+      "wall_s": 1.7,
+      "failure": ""
+    },
+    {
+      "phase": "fixed",
+      "sha": "3765f7baea36234bf3816eeed38776d27bfd3649",
+      "attempt": 2,
+      "status": "passed",
+      "wall_s": 1.6,
+      "failure": ""
+    },
+    {
+      "phase": "fixed",
+      "sha": "3765f7baea36234bf3816eeed38776d27bfd3649",
+      "attempt": 3,
+      "status": "passed",
+      "wall_s": 1.6,
+      "failure": ""
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+1. **Dev server shortcuts stop working after a restart** — `packages/vite/src/node/shortcuts.ts:103–111`. Closing the old HTTP server closes `_rl`, but the reference remains. The replacement server does not initialize `_rl`, so `Object.assign` in `server/index.ts:1255` preserves the closed interface. Rebinding attaches a listener to that closed interface, leaving all shortcuts unresponsive after pressing `r` or triggering a configuration reload.
+
+2. **Restarting can restore obsolete plugin shortcuts** — `packages/vite/src/node/shortcuts.ts:44–52`. The dev server saves the previously merged options before restarting and reapplies them after the new plugins register their shortcuts (`server/index.ts:1219,1281`). Because the incoming options take priority, old plugin callbacks override freshly registered callbacks, and shortcuts belonging to removed plugins survive the restart.
+
+3. **Merging mutates the caller’s shortcut array** — `packages/vite/src/node/shortcuts.ts:39–46`. `customShortcuts` references the array supplied by the caller. Appending existing shortcuts modifies that array, so reusing the same options on another server can unintentionally register shortcuts from the first server. A frozen array also causes binding to throw.
+
+4. **Rebinding bypasses the running-action guard** — `packages/vite/src/node/shortcuts.ts:70–73,108–111`. Each binding creates a fresh `actionRunning` flag. If a plugin registers shortcuts while an asynchronous action is still running, the replacement listener accepts another action immediately, allowing overlapping executions.
+
+5. **The regression test does not detect duplicate readline interfaces** — `packages/vite/src/node/__tests__/shortcuts.spec.ts:41–57`. The test emits directly on the current `server._rl`. An implementation that creates a second interface and leaves the original attached to stdin could still pass, even though real terminal input would invoke both handlers.
+
+6. **The dev server test leaks its readline interface** — `packages/vite/src/node/__tests__/shortcuts.spec.ts:8,66–67`. The test creates a dev server without calling `listen()`. Its HTTP close helper skips closing an unstarted server (`server/index.ts:1082–1092`), so the HTTP `close` event responsible for closing readline never fires. The interface can remain attached to process stdin after the test finishes.
