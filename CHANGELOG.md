@@ -3,6 +3,7 @@
 Every change to a rule, a setting or the data goes here, newest first.
 
 ## 2026-12-19
+- Selection rule version 2 (METHODOLOGY.md §1.2). Why: only 13 bugs qualified under version 1, and the owner approved changes A, B and C, with D as a side set. A: a fix's test may bring its own test-only fixture files, which `cvo check` must copy (added in S3b; §6 updated to match). B: tests written by outside contributors count when maintainers merged them. C: the buggy-PR size limit goes from 600 to 1,000 lines, and six UI-heavy TypeScript repositories are added. D: if the main set ends under 25, pre-cutoff bugs (merged 2026-03-01 to 2026-06-30) go in a separate side set, marked `side-pre-cutoff`, never in the headline. Target 25 to 30 main bugs, at least 8 UI. The cutoff and every other rule are unchanged.
 - The owner confirmed all 21 pilot tags (20:28Z). tags.csv and scores.csv now say `owner_confirmed=yes`, and C1 is no longer a draft. Re-running `tag` keeps a confirmation only while the final tag stays the same.
 - The owner accepted the rule that only numbered items count as findings.
 - S2 example added: e3-one-bug-two-runs/ and `pnpm cvo one-bug` (figure C4).
