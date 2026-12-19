@@ -1,7 +1,7 @@
-run_id,reviewer,prompt,outcome,findings,caught,partial,real,plausible,noise,disputed,input_tokens,output_tokens,reasoning_tokens,wall_s,owner_confirmed
-vite-21103__astra-6.3-medium__plain__r1,astra-6.3-medium,plain,caught,3,1,0,2,0,0,0,42150,527,14,19.6,yes
-vite-21103__astra-6.3-medium__filter__r1,astra-6.3-medium,filter,caught,3,1,0,2,0,0,0,41035,525,16,17.2,yes
-vite-21103__astra-6.3-high__plain__r1,astra-6.3-high,plain,caught,6,1,0,2,2,1,0,146744,1679,365,53.6,yes
-vite-21103__astra-6.3-high__filter__r1,astra-6.3-high,filter,caught,4,1,0,2,1,0,0,128247,1822,795,58.7,yes
-vite-21103__opus-5.5-medium__plain__r1,opus-5.5-medium,plain,caught,4,1,0,1,1,1,0,50538,3735,1878,35.1,yes
-vite-21103__opus-5.5-medium__filter__r1,opus-5.5-medium,filter,caught,1,1,0,0,0,0,0,36592,3218,2066,29.6,yes
+run_id,reviewer,prompt,run,outcome,findings,caught,partial,real,plausible,noise,disputed,input_tokens,output_tokens,reasoning_tokens,wall_s,owner_confirmed
+vite-21103__astra-6.3-medium__plain__r1,astra-6.3-medium,plain,1,caught,3,1,0,2,0,0,0,42150,527,14,19.6,yes
+vite-21103__astra-6.3-medium__filter__r1,astra-6.3-medium,filter,1,caught,3,1,0,2,0,0,0,41035,525,16,17.2,yes
+vite-21103__astra-6.3-high__plain__r1,astra-6.3-high,plain,1,caught,6,1,0,2,2,1,0,146744,1679,365,53.6,yes
+vite-21103__astra-6.3-high__filter__r1,astra-6.3-high,filter,1,caught,4,1,0,2,1,0,0,128247,1822,795,58.7,yes
+vite-21103__opus-5.5-medium__plain__r1,opus-5.5-medium,plain,1,caught,4,1,0,1,1,1,0,50538,3735,1878,35.1,yes
+vite-21103__opus-5.5-medium__filter__r1,opus-5.5-medium,filter,1,caught,1,1,0,0,0,0,0,36592,3218,2066,29.6,yes
