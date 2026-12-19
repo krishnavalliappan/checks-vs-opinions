@@ -34,7 +34,7 @@ describe("codex stream", () => {
     const p = parseCodexStream(lines.join("\n") + "\n", [5, 10, 100, 250, 300, 900, 950, 1000, 1001], ws);
     expect(p.answer).toBe("1. A bug");
     expect(p.turns).toBe(1);
-    expect(p.usage).toEqual({ input: 100, cachedInput: 40, output: 10, reasoning: 3 });
+    expect(p.usage).toEqual({ input: 100, cachedInput: 40, cacheWrite: 0, output: 10, reasoning: 3 });
     expect(p.toolCalls.map((c) => c.status)).toEqual(["ok", "blocked-network", "denied"]);
     expect(p.toolCalls[0]).toMatchObject({ files: ["src/a.ts"], started_ms: 100, ended_ms: 250, exit_code: 0, output: "export const a = 1;" });
   });
@@ -55,7 +55,7 @@ describe("claude stream", () => {
     const p = parseClaudeStream(lines.join("\n") + "\n", [1, 2, 30, 40, 41, 50, 60], ws);
     expect(p.answer).toBe("1. A bug");
     expect(p.turns).toBe(3);
-    expect(p.usage).toEqual({ input: 100, cachedInput: 50, output: 20, reasoning: 7 });
+    expect(p.usage).toEqual({ input: 100, cachedInput: 50, cacheWrite: 45, output: 20, reasoning: 7 });
     expect(p.modelReported).toBe("claude-opus-5-5");
     expect(p.rateLimits).toHaveLength(1);
     expect(p.toolCalls.map((c) => [c.tool, c.status, c.files])).toEqual([
@@ -192,5 +192,19 @@ describe("files a Claude reviewer read", () => {
     const { grepFiles } = await import("../src/harness.ts");
     expect(grepFiles("src/c.ts-1-import x\nsrc/c.ts:2:x()\n--\nsrc/a.ts-9-y", ws)).toEqual(["src/c.ts", "src/a.ts"]);
     expect(grepFiles("218:export type { X }", ws, "./src/b.ts")).toEqual(["src/b.ts"]);
+  });
+});
+
+describe("tokens by kind", () => {
+  it("keeps Claude's uncached, cache-read and cache-write input apart", async () => {
+    const { parseClaudeStream } = await import("../src/harness.ts");
+    const stream = JSON.stringify({ type: "result", result: "ok", usage: { input_tokens: 10, cache_read_input_tokens: 300, cache_creation_input_tokens: 50, output_tokens: 7 } });
+    expect(parseClaudeStream(stream, [], "/tmp").usage).toEqual({ input: 360, cachedInput: 300, cacheWrite: 50, output: 7, reasoning: 0 });
+  });
+
+  it("reads Codex's cache writes too", async () => {
+    const { parseCodexStream } = await import("../src/harness.ts");
+    const stream = JSON.stringify({ type: "turn.completed", usage: { input_tokens: 400, cached_input_tokens: 300, cache_write_input_tokens: 20, output_tokens: 9, reasoning_output_tokens: 3 } });
+    expect(parseCodexStream(stream, [], "/tmp").usage).toEqual({ input: 400, cachedInput: 300, cacheWrite: 20, output: 9, reasoning: 3 });
   });
 });

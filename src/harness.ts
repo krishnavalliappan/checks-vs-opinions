@@ -40,7 +40,7 @@ export interface AgentRun {
   stderr: string;
   /** For each stdout line, ms after start when it arrived. */
   lineTimes: number[];
-  usage: { input: number; cachedInput: number; output: number; reasoning: number };
+  usage: { input: number; cachedInput: number; cacheWrite: number; output: number; reasoning: number };
   turns: number;
   listPriceUsd: number | null;
   webRequests: number;
@@ -204,14 +204,14 @@ interface CodexItem {
 interface CodexEvent {
   type?: string;
   item?: CodexItem;
-  usage?: { input_tokens?: number; cached_input_tokens?: number; output_tokens?: number; reasoning_output_tokens?: number };
+  usage?: { input_tokens?: number; cached_input_tokens?: number; cache_write_input_tokens?: number; output_tokens?: number; reasoning_output_tokens?: number };
   error?: { message?: string };
   message?: string;
 }
 
 /** Reads a `codex exec --json` stream: answer, tokens, turns and every command with its output and timing. */
 export function parseCodexStream(stream: string, lineTimes: number[], ws: string) {
-  const usage = { input: 0, cachedInput: 0, output: 0, reasoning: 0 };
+  const usage = { input: 0, cachedInput: 0, cacheWrite: 0, output: 0, reasoning: 0 };
   let answer = "";
   let webRequests = 0;
   let turns = 0;
@@ -255,6 +255,7 @@ export function parseCodexStream(stream: string, lineTimes: number[], ws: string
     if (e.type === "turn.completed" && e.usage) {
       usage.input += e.usage.input_tokens ?? 0;
       usage.cachedInput += e.usage.cached_input_tokens ?? 0;
+      usage.cacheWrite += e.usage.cache_write_input_tokens ?? 0;
       usage.output += e.usage.output_tokens ?? 0;
       usage.reasoning += e.usage.reasoning_output_tokens ?? 0;
     }
@@ -381,6 +382,7 @@ export function parseClaudeStream(stream: string, lineTimes: number[], ws: strin
     usage: {
       input: (u.input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0),
       cachedInput: u.cache_read_input_tokens ?? 0,
+      cacheWrite: u.cache_creation_input_tokens ?? 0,
       output: u.output_tokens ?? 0,
       reasoning: u.output_tokens_details?.thinking_tokens ?? 0,
     },

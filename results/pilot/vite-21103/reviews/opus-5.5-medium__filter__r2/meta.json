@@ -21,6 +21,7 @@
   "tool_time_s": "0.1",
   "input_tokens": 41264,
   "cached_input_tokens": 28527,
+  "cache_write_tokens": 12731,
   "output_tokens": 3734,
   "reasoning_tokens": 2302,
   "turns": 5,
